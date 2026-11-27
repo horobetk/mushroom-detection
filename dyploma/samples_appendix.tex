@@ -1,7 +1,7 @@
 \begin{easyappendix}{Zrzuty ekranu aplikacji mobilnej w warunkach terenowych}
 \label{app:ood_screens}
 
-Załącznik nie jest galerią $147$ gatunków. Pokazuje interfejs natywnej aplikacji Android (CameraX + Jetpack Compose), poprawną detekcję wieloobiektową, aktywację progu ostrzeżenia toksycznego $0{,}18$ oraz dwa jawne błędy modelu. Kadry zarejestrowano kamerą Samsung Galaxy S23 Ultra w biotopie leśnym, poza zbiorem iNaturalist.
+Załącznik nie jest galerią $147$ gatunków. Pokazuje interfejs natywnej aplikacji Android (CameraX + Jetpack Compose), poprawną detekcję wieloobiektową, ostrzeżenie zapisane przy pewności $42\%$ oraz dwa jawne błędy modelu. Kadry zarejestrowano kamerą Samsung Galaxy S23 Ultra w biotopie leśnym, poza zbiorem iNaturalist, w dniach 26.07--01.08.2026, czyli we wcześniejszej kompilacji aplikacji, sprzed wpisania do kodu progów $0{,}18$/$0{,}60$.
 
 \subsection*{Interfejs}
 
@@ -26,7 +26,7 @@ Nakładka kamery: instrukcja u góry, ramka detekcji, przycisk \texttt{Zapisz} i
 
 \subsection*{Poprawna detekcja wieloobiektowa}
 
-Trzy owocniki \textit{Amanita phalloides} w jednym kadrze otrzymują osobne czerwone ramki. Głowica YOLO11m nie sprowadza całej sceny do jednej etykiety. Na rys.~\ref{fig:zal3_multi_prog} pokazano detekcję wieloobiektową oraz zapis w historii przy pewności poniżej progu asercji jadalności.
+Trzy owocniki \textit{Amanita phalloides} w jednym kadrze otrzymują osobne czerwone ramki. Głowica YOLO11m nie sprowadza całej sceny do jednej etykiety. Na rys.~\ref{fig:zal3_multi_prog} pokazano detekcję wieloobiektową oraz zapis tego gatunku w historii przy pewności $42\%$.
 
 \begin{figure}[H]
 \centering
@@ -39,13 +39,13 @@ Trzy owocniki \textit{Amanita phalloides} w jednym kadrze otrzymują osobne czer
   \begin{subfigure}[t]{0.48\textwidth}
     \centering
     \includegraphics[width=\linewidth,height=10.6cm,keepaspectratio]{screenshots/ood_prog_018.jpg}
-    \caption{\textit{Amanita phalloides} w historii: pewność $42\%$, status „Śmiertelnie trujący” (próg $0{,}18$).}
+    \caption{\textit{Amanita phalloides} w historii: pewność $42\%$, status „Śmiertelnie trujący”.}
   \end{subfigure}
-\caption{Wieloobiektowa detekcja gatunku śmiertelnego oraz aktywacja progu toksycznego $0{,}18$ przy pewności poniżej progu asercji jadalności $0{,}60$. Źródło: opracowanie własne.}
+\caption{Wieloobiektowa detekcja gatunku śmiertelnego oraz ostrzeżenie zapisane w historii przy pewności $42\%$ (wcześniejsza kompilacja aplikacji). Źródło: opracowanie własne.}
 \label{fig:zal3_multi_prog}
 \end{figure}
 
-Zapis z pewnością $42\%$ otrzymał czerwoną etykietę, ponieważ $\mathrm{conf}_{\mathrm{toxic}}=0{,}18$. Przy progu jadalności $0{,}60$ taki wynik nie otrzymałby statusu „Jadalny”.
+Zapis z pewnością $42\%$ otrzymał czerwoną etykietę ostrzeżenia. Zrzut pochodzi z wcześniejszej kompilacji aplikacji, w której obowiązywał jeszcze wspólny próg $0{,}304$. Pewność $0{,}42$ przekracza zarówno ten próg, jak i obecny próg ostrzeżenia $0{,}18$, dlatego na podstawie zrzutu nie można przypisać ostrzeżenia żadnemu z nich.
 
 \subsection*{Błędy modelu}
 

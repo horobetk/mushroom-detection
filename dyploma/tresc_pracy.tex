@@ -128,8 +128,35 @@ Splotowe sieci neuronowe (CNN) działają na operacji splotu obrazu z wyuczalnym
 
 \begin{figure}[htbp]
  \centering
- \includegraphics[width=0.78\textwidth]{lenet5_official}
- \caption{Architektura klasycznej splotowej sieci neuronowej LeNet-5. Źródło: \cite{lecun1998gradient}.}
+ \begin{tikzpicture}[font=\small,
+  mapa/.style={draw=black!70, fill=EEBlue!30},
+  fc/.style={draw=black!70, fill=EETangerine!35},
+  nad/.style={align=center, anchor=south},
+  op/.style={align=center, anchor=north},
+  strz/.style={-latex, semithick}]
+  % wejście 32x32
+  \draw[mapa, fill=black!8] (0.02,-0.88) rectangle ++(1.76,1.76);
+  % C1 6@28x28
+  \foreach \k in {0.2,0.1,0} \draw[mapa] (3.0-0.77-0.1+\k,-0.77-0.1+\k) rectangle ++(1.54,1.54);
+  % S2 6@14x14
+  \foreach \k in {0.2,0.1,0} \draw[mapa] (5.1-0.385-0.1+\k,-0.385-0.1+\k) rectangle ++(0.77,0.77);
+  % C3 16@10x10
+  \foreach \k in {0.2,0.1,0} \draw[mapa] (7.2-0.275-0.1+\k,-0.275-0.1+\k) rectangle ++(0.55,0.55);
+  % S4 16@5x5
+  \foreach \k in {0.2,0.1,0} \draw[mapa] (9.3-0.14-0.1+\k,-0.14-0.1+\k) rectangle ++(0.28,0.28);
+  % C5 120, F6 84, wyjście 10
+  \draw[fc] (11.4-0.1,-1.1) rectangle ++(0.2,2.2);
+  \draw[fc] (13.5-0.1,-0.8) rectangle ++(0.2,1.6);
+  \draw[fc] (15.6-0.1,-0.3) rectangle ++(0.2,0.6);
+
+  \foreach \x/\t in {0.9/{wejście\\$32\times32$}, 3.0/{C1: 6 map\\$28\times28$}, 5.1/{S2: 6 map\\$14\times14$}, 7.2/{C3: 16 map\\$10\times10$}, 9.3/{S4: 16 map\\$5\times5$}, 11.4/{C5:\\120}, 13.5/{F6:\\84}, 15.6/{wyjście:\\10}}
+   \node[nad] at (\x,1.2) {\t};
+  \foreach \x/\t in {1.95/{splot\\$5\times5$}, 4.05/{pooling\\$2\times2$}, 6.15/{splot\\$5\times5$}, 8.25/{pooling\\$2\times2$}, 10.35/{połączenie\\pełne}, 12.45/{połączenie\\pełne}, 14.55/{połączenia\\gaussowskie}}
+   \node[op] at (\x,-1.25) {\t};
+  \foreach \a/\b in {1.85/2.1, 3.95/4.6, 5.6/6.8, 7.6/9.05, 9.55/11.2, 11.6/13.3, 13.7/15.4}
+   \draw[strz] (\a,0) -- (\b,0);
+ \end{tikzpicture}
+ \caption{Architektura splotowej sieci neuronowej LeNet-5: warstwy splotowe (C), warstwy podpróbkowania (S) i warstwy w pełni połączone. Źródło: opracowanie własne na podstawie \cite{lecun1998gradient}.}
  \label{fig:lenet5_web}
 \end{figure}
 
@@ -142,8 +169,34 @@ GroundingDINO omija ten impas \cite{liu2023grounding}. To detektor otwartego sł
 
 \begin{figure}[htbp]
  \centering
- \includegraphics[width=0.88\textwidth]{grounding_dino_arch_official}
- \caption{Architektura detektora otwartego słownika Grounding DINO. Źródło: \cite{liu2023grounding}.}
+ \begin{tikzpicture}[font=\small,
+  blok/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, inner sep=3pt},
+  txt/.style={blok, fill=EEUltramarine!12, text width=4.0cm},
+  img/.style={blok, fill=EEBlue!25, text width=4.0cm},
+  wsp/.style={blok, fill=EETangerine!20},
+  strz/.style={-latex, semithick},
+  et/.style={font=\small, fill=white, inner sep=1pt}]
+  \node[align=center] (tin) at (0,0) {tekst wejściowy\\\texttt{mushroom .}};
+  \node[align=center] (iin) at (6,0) {obraz wejściowy};
+  \node[txt] (tbb) at (0,1.5) {szkielet tekstowy (BERT)};
+  \node[img] (ibb) at (6,1.5) {szkielet obrazowy (Swin)};
+  \node[wsp, text width=9.4cm] (enh) at (3,3.1) {wzmacniacz cech (\textit{Feature Enhancer}):\\wzajemna uwaga między cechami tekstu i obrazu};
+  \node[img, text width=3.4cm] (qs) at (4.6,4.9) {selekcja zapytań sterowana tekstem};
+  \node[wsp, text width=9.4cm] (dec) at (3,6.7) {dekoder międzymodalny (\textit{Cross-Modality Decoder})};
+  \node[blok, fill=black!6, text width=9.4cm] (out) at (3,8.3) {ramki obiektów i wyniki dopasowania regionów do fraz tekstu};
+
+  \draw[strz] (tin) -- (tbb);
+  \draw[strz] (iin) -- (ibb);
+  \draw[strz] (tbb) -- (tbb |- enh.south);
+  \draw[strz] (ibb) -- (ibb |- enh.south);
+  \draw[strz] (enh.north -| tbb) -- node[et, pos=0.32] {cechy tekstu} (dec.south -| tbb);
+  \draw[strz] (enh.north -| qs) -- node[et] {cechy obrazu} (qs);
+  \draw[strz] (qs) -- node[et] {zapytania} (dec.south -| qs);
+  \draw[strz] (0,4.9) -- (qs.west);
+  \draw[strz] (enh.north -| 7.2,0) -- node[et, anchor=west, align=left, fill=none] {cechy\\obrazu} (dec.south -| 7.2,0);
+  \draw[strz] (dec) -- (out);
+ \end{tikzpicture}
+ \caption{Uproszczona architektura detektora otwartego słownika Grounding DINO. Źródło: opracowanie własne na podstawie \cite{liu2023grounding}.}
  \label{fig:grounding_dino_web}
 \end{figure}
 
@@ -178,17 +231,69 @@ Jeden owocnik, jedna ramka i etykieta, co ilustruje rys.~\ref{fig:class_vs_det_w
 
 \begin{figure}[htbp]
  \centering
- \includegraphics[width=0.9\textwidth]{classification_vs_detection_official}
- \caption{Porównanie klasyfikacji całego obrazu a detekcji wieloobiektowej. Źródło: opracowanie własne na podstawie \cite{redmon2016yolo, lin2014coco}.}
+ \begin{tikzpicture}[font=\small,
+  kadr/.style={draw=black!60, fill=EEGold!8},
+  ramka/.style={draw=EEUltramarine, very thick},
+  etk/.style={fill=EEUltramarine, text=white, inner sep=2pt, anchor=south west, font=\small},
+  grzyb/.pic={
+   \fill[black!15, draw=black!50] (-0.11,0) rectangle (0.11,0.55);
+   \fill[#1, draw=black!50] (-0.48,0.5) arc (180:0:0.48 and 0.36) -- cycle;
+  }]
+  \foreach \dx/\tyt in {0/{a) klasyfikacja}, 5.5/{b) klasyfikacja z lokalizacją}, 11/{c) detekcja wieloobiektowa}} {
+   \draw[kadr] (\dx,0) rectangle ++(5.0,3.2);
+   \pic at (\dx+1.3,1.0) {grzyb=EETangerine!80};
+   \pic at (\dx+3.5,0.35) {grzyb=brown!55};
+   \node[align=center, anchor=north] at (\dx+2.5,-0.15) {\tyt};
+  }
+  \node[fill=white, draw=black!50, inner sep=3pt] at (2.5,2.7) {jedna etykieta: „muchomor”};
+  \draw[ramka] (5.5+0.7,0.85) rectangle ++(1.2,1.35);
+  \node[etk] at (5.5+0.7,2.2) {muchomor};
+  \draw[ramka] (11+0.7,0.85) rectangle ++(1.2,1.35);
+  \node[etk] at (11+0.7,2.2) {muchomor 0,91};
+  \draw[ramka] (11+2.9,0.2) rectangle ++(1.2,1.35);
+  \node[etk] at (11+2.9,1.55) {borowik 0,84};
+ \end{tikzpicture}
+ \caption{Klasyfikacja całego obrazu, klasyfikacja z~lokalizacją i~detekcja wieloobiektowa na przykładzie kadru z~dwoma owocnikami. Źródło: opracowanie własne.}
  \label{fig:class_vs_det_web}
 \end{figure}
 
-Trening od zera na $147$ klasach przekroczyłby budżet czasu i pamięci VRAM. Dlatego wagi startują z COCO, a następnie model jest dostrajany w~całości, bez zamrażania warstw (\texttt{freeze=0}; rozdz.~\ref{chap:implementacja}) \cite{alhadhrami2018transfer, lin2014coco}. Inicjalizacja z~COCO dostarcza gotowych niskopoziomowych filtrów krawędzi i~tekstur, które w~praktyce zmieniają się najmniej, podczas gdy wyższe warstwy i~głowica adaptują się do cech mykologicznych. Rys.~\ref{fig:transfer_learning_web} ilustruje ogólną ideę uczenia transferowego (w wariancie z~zamrożonym szkieletem); w~niniejszej pracy szkieletu nie zamrażano. Zastosowano wagi \texttt{yolo11m.pt} (rozdz.~\ref{chap:implementacja}).
+Trening od zera na $147$ klasach przekroczyłby budżet czasu i pamięci VRAM. Dlatego wagi startują z COCO, a następnie model jest dostrajany w~całości, bez zamrażania warstw (\texttt{freeze=0}; rozdz.~\ref{chap:implementacja}) \cite{alhadhrami2018transfer, lin2014coco}. Inicjalizacja z~COCO dostarcza gotowych niskopoziomowych filtrów krawędzi i~tekstur, które w~praktyce zmieniają się najmniej, podczas gdy wyższe warstwy i~głowica adaptują się do cech mykologicznych. Rys.~\ref{fig:transfer_learning_web} pokazuje przebieg uczenia transferowego zastosowany w~pracy: od wag \texttt{yolo11m.pt} przez etap podstawowy ($105$ klas) do dostrajania na $147$ klasach (rozdz.~\ref{chap:implementacja}).
 
 \begin{figure}[htbp]
  \centering
- \includegraphics[width=0.85\textwidth]{transfer_learning_official}
- \caption{Ogólna idea uczenia transferowego w wariancie z zamrożonym szkieletem. W niniejszej pracy nie zamrażano warstw (\texttt{freeze=0}); schemat ilustruje jedynie koncepcję. Źródło: \cite{alhadhrami2018transfer}.}
+ \begin{tikzpicture}[font=\small,
+  warstwa/.style={draw=black!60, align=center, text width=3.3cm, minimum height=8mm, inner sep=2pt},
+  coco/.style={warstwa, fill=black!12},
+  prz/.style={warstwa, fill=EEBlue!35},
+  nowa/.style={warstwa, fill=EETangerine!40},
+  tyt/.style={align=center, anchor=south},
+  strz/.style={-latex, semithick}]
+  \foreach \x/\t in {0/{wagi \texttt{yolo11m.pt}\\COCO, 80 klas}, 5.2/{etap podstawowy\\$105$ klas}, 10.4/{dostrajanie\\$147$ klas}}
+   \node[tyt] at (\x,2.75) {\t};
+  % COCO
+  \node[coco] at (0,0) {szkielet};
+  \node[coco] at (0,0.85) {szyja};
+  \node[coco] at (0,1.7) {głowica};
+  % etap podstawowy
+  \node[prz] at (5.2,0) {szkielet};
+  \node[prz] at (5.2,0.85) {szyja};
+  \node[prz, text width=2.06cm] at (4.58,1.7) {głowica};
+  \node[nowa, text width=1.10cm] at (6.30,1.7) {klasy};
+  % dostrajanie
+  \node[prz] at (10.4,0) {szkielet};
+  \node[prz] at (10.4,0.85) {szyja};
+  \node[prz, text width=2.06cm] at (9.78,1.7) {głowica};
+  \node[prz, text width=0.585cm, inner sep=0.5pt] at (11.19,1.7) {105};
+  \node[nowa, text width=0.585cm, inner sep=0.5pt] at (11.81,1.7) {42};
+  \draw[strz] (1.85,0.85) -- node[above, align=center] {wagi\\o zgodnych\\wymiarach} (3.35,0.85);
+  \draw[strz] (7.05,0.85) -- node[above, align=center] {wagi\\o zgodnych\\wymiarach} (8.55,0.85);
+  % legenda
+  \node[prz, text width=0.5cm, minimum height=4mm] (l1) at (0.2,-1.15) {};
+  \node[anchor=west] at (0.55,-1.15) {wagi przeniesione i dostrajane};
+  \node[nowa, text width=0.5cm, minimum height=4mm] at (6.5,-1.15) {};
+  \node[anchor=west] at (6.85,-1.15) {wiersze warstwy klas inicjalizowane od nowa};
+ \end{tikzpicture}
+ \caption{Uczenie transferowe zastosowane w~pracy. Wagi o~zgodnych wymiarach przechodzą do kolejnego etapu, a~żadnej warstwy nie zamrażano. Przy dostrajaniu wiersze warstwy klas dla $105$ klas o~zgodnych nazwach przeniesiono z~etapu podstawowego, a~dla $42$ nowych klas zainicjalizowano od nowa. Źródło: opracowanie własne.}
  \label{fig:transfer_learning_web}
 \end{figure}
 
@@ -223,7 +328,7 @@ W tab.~\ref{tab:detektory} zestawiono obie rodziny. Na urządzeniu z procesorem 
 \subsection{Ewolucja architektury YOLO}
 Redmon i wsp. w 2016 roku postawili jedną tezę: detekcja to regresja na siatce: jeden przebieg wystarczy \cite{redmon2016yolo}. Teza słuszna. Przez osiem lat kolejne generacje zmniejszały lukę wobec detektorów dwuetapowych bez rezygnacji z tej zasady: YOLOv3 dołożył predykcję wieloskalową \cite{redmon2018yolov3}, YOLOv8 usunął kotwice i ujednolicił API Ultralytics \cite{ultralytics2023yolov8}, YOLO11 przeprojektował szkielet i szyję \cite{ultralytics2024yolo11}.
 
-Historia wersji jest tu mniej istotna niż jeden konkretny wniosek inżynierski: YOLO11m z $\approx20{,}1$~mln parametrów mieści się w budżecie TFLite FP16 ($38{,}58$~MiB) i jest wystarczająco głęboki, by odróżniać $147$ klas, w tym gatunki bliźniacze – łącznie z parami takimi jak \textit{Amanita phalloides}/\textit{Amanita citrina} czy \textit{Galerina marginata}/\textit{Kuehneromyces mutabilis}. Nano jest za płytki: ablacja to dokumentuje (rozdz.~\ref{chap:badania}). Wariantu Large nie trenowano i nie mierzono na telefonie; odrzucono go na podstawie większej liczby parametrów względem budżetu artefaktu, bez osobnego eksperymentu.
+Historia wersji jest tu mniej istotna niż jeden konkretny wniosek inżynierski: YOLO11m z $\approx20{,}1$~mln parametrów mieści się w budżecie TFLite FP16 ($38{,}58$~MiB) i jest wystarczająco głęboki, by odróżniać $147$ klas, w tym gatunki bliźniacze – łącznie z parami takimi jak \textit{Amanita phalloides}/\textit{Amanita citrina} czy \textit{Galerina marginata}/\textit{Kuehneromyces mutabilis}. Uzyskany w ablacji model Nano osiągnął na tym samym teście znacznie niższą skuteczność (podrozdz.~\ref{sec:ablacja}). Wariantu Large nie trenowano i nie mierzono na telefonie; odrzucono go na podstawie większej liczby parametrów względem budżetu artefaktu, bez osobnego eksperymentu.
 
 Współczesne architektury YOLO dzielą się funkcjonalnie na trzy zasadnicze części:
 \begin{enumerate}
@@ -236,8 +341,77 @@ Oficjalny schemat Ultralytics (rys.~\ref{fig:yolo11_web}) pokazuje ten podział 
 
 \begin{figure}[htbp]
  \centering
- \includegraphics[width=0.88\textwidth]{yolo11_arch_official}
- \caption{Struktura detektora YOLO11 z podziałem na Backbone, Neck i Decoupled Head. Źródło: \cite{ultralytics2024yolo11}.}
+ \begin{tikzpicture}[font=\small,
+  m/.style={draw=black!60, rounded corners=1.5pt, align=center, text width=2.0cm, minimum height=5.5mm, inner sep=1pt},
+  conv/.style={m, fill=EEBlue!30},
+  c3/.style={m, fill=EEUltramarine!14},
+  sp/.style={m, fill=EEGold!35},
+  op/.style={m, fill=black!8},
+  det/.style={m, fill=EETangerine!35, text width=2.5cm},
+  hdr/.style={font=\small\bfseries, align=center},
+  strz/.style={-latex, semithick},
+  lin/.style={semithick}]
+  \node[hdr] at (0,0.75) {szkielet};
+  \node[hdr] at (5.5,0.75) {szyja};
+  \node[hdr] at (11.2,0.75) {głowica};
+  % szkielet
+  \node[op] (b0) at (0,0) {wejście\\[-2pt]$640\times640\times3$};
+  \node[conv] (b1) at (0,-0.95) {Conv};
+  \node[conv] (b2) at (0,-1.7) {Conv};
+  \node[c3] (b3) at (0,-2.45) {C3k2};
+  \node[conv] (b4) at (0,-3.2) {Conv};
+  \node[c3] (b5) at (0,-3.95) {C3k2};
+  \node[conv] (b6) at (0,-4.7) {Conv};
+  \node[c3] (b7) at (0,-5.45) {C3k2};
+  \node[conv] (b8) at (0,-6.2) {Conv};
+  \node[c3] (b9) at (0,-6.95) {C3k2};
+  \node[sp] (b10) at (0,-7.7) {SPPF};
+  \node[sp] (b11) at (0,-8.45) {C2PSA};
+  \foreach \i/\j in {b0/b1,b1/b2,b2/b3,b3/b4,b4/b5,b5/b6,b6/b7,b7/b8,b8/b9,b9/b10,b10/b11} \draw[strz] (\i) -- (\j);
+  \node[anchor=east, font=\small] at (b5.west) {P3\,};
+  \node[anchor=east, font=\small] at (b7.west) {P4\,};
+  \node[anchor=east, font=\small] at (b11.west) {P5\,};
+  % szyja: ścieżka z góry w dół
+  \node[op] (u1) at (3.8,-7.7) {Upsample};
+  \node[op] (k1) at (3.8,-6.2) {Concat};
+  \node[c3] (n1) at (3.8,-5.45) {C3k2};
+  \node[op] (u2) at (3.8,-4.7) {Upsample};
+  \node[op] (k2) at (3.8,-3.2) {Concat};
+  \node[c3] (n2) at (3.8,-2.45) {C3k2};
+  \draw[strz] (b11.east) -- ++(0.75,0) |- (u1.west);
+  \draw[strz] (u1) -- (k1);
+  \draw[strz] (b7.east) -- ++(0.45,0) |- (k1.west);
+  \draw[strz] (k1) -- (n1);
+  \draw[strz] (n1) -- (u2);
+  \draw[strz] (u2) -- (k2);
+  \draw[strz] (b5.east) -- ++(0.45,0) |- (k2.west);
+  \draw[strz] (k2) -- (n2);
+  % szyja: ścieżka z dołu w górę
+  \node[conv] (c1) at (7.2,-3.95) {Conv};
+  \node[op] (k3) at (7.2,-4.7) {Concat};
+  \node[c3] (n3) at (7.2,-5.45) {C3k2};
+  \node[conv] (c2) at (7.2,-6.95) {Conv};
+  \node[op] (k4) at (7.2,-7.7) {Concat};
+  \node[c3] (n4) at (7.2,-8.45) {C3k2};
+  \draw[lin] (n2.east) -- (7.2,-2.45);
+  \draw[strz] (7.2,-2.45) -- (c1);
+  \fill (7.2,-2.45) circle (1.6pt);
+  \draw[strz] (c1) -- (k3);
+  \draw[strz] (n1.east) -- ++(1.0,0) |- (k3.west);
+  \draw[strz] (k3) -- (n3);
+  \draw[strz] (n3) -- (c2);
+  \draw[strz] (c2) -- (k4);
+  \draw[strz] (b11.south) -- ++(0,-0.45) -| (5.85,-7.7) -- (k4.west);
+  \draw[strz] (k4) -- (n4);
+  % głowica
+  \node[det] (d3) at (11.2,-2.45) {Detect P3\\[-2pt]$80\times80$};
+  \node[det] (d4) at (11.2,-5.45) {Detect P4\\[-2pt]$40\times40$};
+  \node[det] (d5) at (11.2,-8.45) {Detect P5\\[-2pt]$20\times20$};
+  \draw[strz] (7.2,-2.45) -- (d3);
+  \draw[strz] (n3) -- (d4);
+  \draw[strz] (n4) -- (d5);
+ \end{tikzpicture}
+ \caption{Struktura detektora YOLO11: szkielet (\textit{backbone}), szyja (\textit{neck}) i~głowica detekcyjna na trzech skalach map cech dla wejścia $640\times640$. Źródło: opracowanie własne na podstawie \cite{ultralytics2024yolo11}.}
  \label{fig:yolo11_web}
 \end{figure}
 
@@ -272,7 +446,7 @@ Trzy sygnały w jednej liczbie. Człon $v$ z arcustangensami rozróżnia smukły
  % najmniejszy prostokat otaczajacy obie ramki
  \draw[dashed, gray] (0,0) rectangle (6.2,3.8);
  \draw[dashed, gray, thick] (0,0) -- (6.2,3.8);
- \node[gray, font=\small] at (4.55,1.35) {$c$};
+ \node[black!75, font=\small] at (4.55,1.35) {$c$};
 
  % ramka referencyjna
  \draw[EEUltramarine, very thick] (0,0) rectangle (3.6,2.6);
@@ -289,10 +463,10 @@ Trzy sygnały w jednej liczbie. Człon $v$ z arcustangensami rozróżnia smukły
  \node[font=\small, anchor=south east] at (3.35,1.78) {$\rho$};
 
  % wymiary
- \draw[|-|, gray] (0,-0.35) -- node[below, font=\scriptsize, gray] {$w^{gt}$} (3.6,-0.35);
- \draw[|-|, gray] (-0.35,0) -- node[left, font=\scriptsize, gray] {$h^{gt}$} (-0.35,2.6);
- \draw[|-|, gray] (2.6,4.15) -- node[above, font=\scriptsize, gray] {$w$} (6.2,4.15);
- \draw[|-|, gray] (6.55,1.2) -- node[right, font=\scriptsize, gray] {$h$} (6.55,3.8);
+ \draw[|-|, gray] (0,-0.35) -- node[below, font=\small, black!75] {$w^{gt}$} (3.6,-0.35);
+ \draw[|-|, gray] (-0.35,0) -- node[left, font=\small, black!75] {$h^{gt}$} (-0.35,2.6);
+ \draw[|-|, gray] (2.6,4.15) -- node[above, font=\small, black!75] {$w$} (6.2,4.15);
+ \draw[|-|, gray] (6.55,1.2) -- node[right, font=\small, black!75] {$h$} (6.55,3.8);
  \end{tikzpicture}
  \caption{Interpretacja geometryczna składników miary CIoU: odległość środków ramek $\rho$, przekątna $c$ najmniejszego prostokąta otaczającego obie ramki oraz wymiary wykorzystywane w członie proporcji $v$. Źródło: opracowanie własne.}
  \label{fig:ciou_geometria}
@@ -344,7 +518,7 @@ Różnicę w podziale przestrzeni bitowej pomiędzy trzema rozważanymi reprezen
 \begin{figure}[htbp]
  \centering
  \begin{tikzpicture}[
- pole/.style={draw, minimum height=7mm, align=center, font=\scriptsize, inner sep=1pt},
+ pole/.style={draw, minimum height=7mm, align=center, font=\small, inner sep=1pt},
  znak/.style={pole, fill=black!10},
  wykl/.style={pole, fill=EEBlue!25},
  mant/.style={pole, fill=EETangerine!30},
@@ -356,19 +530,19 @@ Różnicę w podziale przestrzeni bitowej pomiędzy trzema rozważanymi reprezen
  \node[znak, minimum width=\jb cm] (a1) at (\jb/2, 0) {$s$};
  \node[wykl, minimum width=8*\jb cm] (a2) at (\jb+8*\jb/2, 0) {wykładnik: $8$ b};
  \node[mant, minimum width=23*\jb cm] (a3) at (9*\jb+23*\jb/2, 0) {mantysa: $23$ b};
- \node[font=\scriptsize, anchor=west] at (32*\jb+0.2, 0) {$32$ b};
+ \node[font=\small, anchor=west] at (32*\jb+0.2, 0) {$32$ b};
 
  % FP16
  \node[font=\small, anchor=east] at (-0.25,-1.1) {FP16};
  \node[znak, minimum width=\jb cm] at (\jb/2, -1.1) {$s$};
  \node[wykl, minimum width=5*\jb cm] at (\jb+5*\jb/2, -1.1) {wykł.: $5$ b};
  \node[mant, minimum width=10*\jb cm] at (6*\jb+10*\jb/2, -1.1) {mantysa: $10$ b};
- \node[font=\scriptsize, anchor=west] at (16*\jb+0.2, -1.1) {$16$ b};
+ \node[font=\small, anchor=west] at (16*\jb+0.2, -1.1) {$16$ b};
 
  % INT8
  \node[font=\small, anchor=east] at (-0.25,-2.2) {INT8};
  \node[calk, minimum width=8*\jb cm] at (8*\jb/2, -2.2) {liczba całkowita: $8$ b};
- \node[font=\scriptsize, anchor=west] at (8*\jb+0.2, -2.2) {$8$ b $+$ wspólne $S$, $Z$};
+ \node[font=\small, anchor=west] at (8*\jb+0.2, -2.2) {$8$ b $+$ wspólne $S$, $Z$};
  \end{tikzpicture}
  \caption{Podział przestrzeni bitowej w formatach FP32, FP16 oraz INT8. Źródło: opracowanie własne na podstawie \cite{jacob2018quantization}.}
  \label{fig:bity_formatow}
@@ -378,8 +552,26 @@ Ilościowe zestawienie właściwości numerycznych trzech rozważanych reprezent
 
 \begin{figure}[htbp]
  \centering
- \includegraphics[width=0.75\textwidth]{confusion_matrix_official}
- \caption{Definicje macierzy pomyłek (TP, FP, FN, TN). Źródło: \cite{fawcett2006roc}.}
+ \begin{tikzpicture}[font=\small,
+  kom/.style={draw, minimum width=3.6cm, minimum height=1.7cm, align=center},
+  tp/.style={kom, fill=EEBlue!30},
+  tn/.style={kom, fill=EEBlue!30},
+  fp/.style={kom, fill=EETangerine!25},
+  fn/.style={kom, fill=EETangerine!25}]
+  \node[tp] at (0,0) {prawdziwie\\pozytywne (TP)};
+  \node[fp] at (3.6,0) {fałszywie\\pozytywne (FP)};
+  \node[fn] at (0,-1.7) {fałszywie\\negatywne (FN)};
+  \node[tn] at (3.6,-1.7) {prawdziwie\\negatywne (TN)};
+  \node at (0,1.15) {pozytywna (p)};
+  \node at (3.6,1.15) {negatywna (n)};
+  \node[font=\small\bfseries] at (1.8,1.75) {klasa rzeczywista};
+  \node[anchor=east] at (-1.9,0) {pozytywna (Y)};
+  \node[anchor=east] at (-1.9,-1.7) {negatywna (N)};
+  \node[font=\small\bfseries, rotate=90] at (-4.6,-0.85) {klasa przewidziana};
+  \node at (0,-2.95) {suma: P};
+  \node at (3.6,-2.95) {suma: N};
+ \end{tikzpicture}
+ \caption{Macierz pomyłek klasyfikatora binarnego (TP, FP, FN, TN). Źródło: opracowanie własne na podstawie \cite{fawcett2006roc}.}
  \label{fig:conf_matrix_web}
 \end{figure}
 
@@ -413,8 +605,35 @@ PyTorch nie trafia na telefon wprost. Graf obliczeniowy wymaga konwersji do form
 
 \begin{figure}[htbp]
  \centering
- \includegraphics[width=0.9\textwidth]{tflite_conversion_flow_official}
- \caption{Schemat konwersji SavedModel do TFLite FP16. Źródło: \cite{tflite}.}
+ \begin{tikzpicture}[font=\small,
+  b/.style={draw, align=center, minimum height=10mm, inner sep=3pt, text width=3.4cm},
+  infra/.style={b, fill=EETangerine!22},
+  typ/.style={b, fill=EEBlue!18},
+  plik/.style={b, fill=EEBlue!55},
+  strz/.style={-latex, semithick}]
+  \node[infra] (hi) at (-2.1,0) {API wysokiego\\poziomu \texttt{tf.keras.*}};
+  \node[infra] (lo) at (2.1,0) {API niskiego\\poziomu \texttt{tf.*}};
+  \node[typ] (ke) at (-4.2,-1.8) {model Keras};
+  \node[plik, very thick] (sm) at (0,-1.8) {SavedModel};
+  \node[typ] (cf) at (4.2,-1.8) {funkcje konkretne\\(\textit{concrete functions})};
+  \node[infra] (cv) at (0,-3.6) {konwerter TFLite};
+  \node[plik] (fb) at (0,-5.2) {model TFLite\\(FlatBuffer, \texttt{.tflite})};
+  \draw[strz] (hi.south -| -3.2,0) -- (ke.north -| -3.2,0);
+  \draw[strz] (hi.south -| -1.0,0) -- (sm.north -| -1.0,0);
+  \draw[strz] (lo.south -| 1.0,0) -- (sm.north -| 1.0,0);
+  \draw[strz] (lo.south -| 3.2,0) -- (cf.north -| 3.2,0);
+  \draw[semithick] (ke.south) |- (0,-2.75);
+  \draw[semithick] (cf.south) |- (0,-2.75);
+  \draw[strz, very thick] (sm) -- (cv);
+  \draw[strz] (cv) -- (fb);
+  \node[infra, text width=0.5cm, minimum height=4mm] at (-4.6,-6.4) {};
+  \node[anchor=west] at (-4.25,-6.4) {infrastruktura};
+  \node[typ, text width=0.5cm, minimum height=4mm] at (-1.5,-6.4) {};
+  \node[anchor=west] at (-1.15,-6.4) {typ danych};
+  \node[plik, text width=0.5cm, minimum height=4mm] at (1.3,-6.4) {};
+  \node[anchor=west] at (1.65,-6.4) {format pliku};
+ \end{tikzpicture}
+ \caption{Ścieżki konwersji modelu TensorFlow do formatu TFLite; w~pracy wykorzystano ścieżkę przez SavedModel (pogrubiona). Źródło: opracowanie własne na podstawie \cite{tflite}.}
  \label{fig:tflite_flow_web}
 \end{figure}
 
@@ -437,7 +656,7 @@ Reguła nadrzędna: priorytet czułości dla klas toksycznych. Ostrzeżenie o ga
 \begin{figure}[htbp]
  \centering
  \begin{tikzpicture}[
- pu/.style={draw, ellipse, align=center, font=\scriptsize, minimum width=3.2cm,
+ pu/.style={draw, ellipse, align=center, font=\small, minimum width=3.2cm,
  minimum height=1.0cm, inner sep=1pt, fill=EEBlue!10},
  rel/.style={-latex, semithick},
  ext/.style={dashed, -latex, semithick, gray}
@@ -448,27 +667,27 @@ Reguła nadrzędna: priorytet czułości dla klas toksycznych. Ostrzeżenie o ga
  \draw[semithick] (-0.4,-0.45) -- (0.4,-0.45);
  \draw[semithick] (0,-0.9) -- (-0.3,-1.5);
  \draw[semithick] (0,-0.9) -- (0.3,-1.5);
- \node[font=\scriptsize, align=center] at (0,-1.9) {Grzybiarz\\(użytkownik)};
+ \node[font=\small, align=center] at (0,-1.9) {Grzybiarz\\(użytkownik)};
 
  % granica systemu
- \draw[gray, rounded corners=3pt] (2.0,-4.3) rectangle (10.6,2.1);
- \node[gray, font=\scriptsize, anchor=north west] at (2.15,2.0) {Aplikacja mobilna};
+ \draw[gray, rounded corners=3pt] (1.8,-5.3) rectangle (11.4,2.5);
+ \node[black!70, font=\small, anchor=north west] at (1.95,2.4) {Aplikacja mobilna};
 
- \node[pu] (skan) at (5.0,0.9) {Skanowanie owocników\\w podglądzie kamery};
- \node[pu] (ostrz) at (5.0,-0.4) {Odbiór ostrzeżenia\\o gatunku trującym};
- \node[pu] (zapis) at (5.0,-1.7) {Zapis znaleziska\\do historii};
- \node[pu] (hist) at (5.0,-3.0) {Przegląd historii\\znalezisk};
+ \node[pu] (skan) at (4.9,1.2) {Skanowanie owocników\\w podglądzie kamery};
+ \node[pu] (ostrz) at (4.9,-0.5) {Odbiór ostrzeżenia\\o gatunku trującym};
+ \node[pu] (zapis) at (4.9,-2.2) {Zapis znaleziska\\do historii};
+ \node[pu] (hist) at (4.9,-3.9) {Przegląd historii\\znalezisk};
 
  \draw[rel] (0.45,-0.3) -- (skan);
  \draw[rel] (0.45,-0.6) -- (ostrz);
  \draw[rel] (0.45,-1.1) -- (zapis);
  \draw[rel] (0.45,-1.5) -- (hist);
 
- \node[pu, fill=EETangerine!18] (offl) at (8.6,0.9) {Praca offline};
- \node[pu, fill=EETangerine!18] (kadr) at (8.6,-1.7) {Kadrowanie\\i zapis miniatury};
- \draw[ext] (offl) -- node[right, font=\scriptsize, gray, xshift=1pt] {} (skan);
+ \node[pu, fill=EETangerine!18] (offl) at (9.2,1.2) {Praca offline};
+ \node[pu, fill=EETangerine!18] (kadr) at (9.2,-2.2) {Kadrowanie\\i zapis miniatury};
+ \draw[ext] (offl) -- node[right, font=\small, gray, xshift=1pt] {} (skan);
  \draw[ext] (kadr) -- (zapis);
- \node[gray, font=\scriptsize, anchor=west] at (6.7,1.55) {};
+ \node[gray, font=\small, anchor=west] at (6.7,1.55) {};
  \end{tikzpicture}
  \caption{Diagram przypadków użycia aplikacji mobilnej; relacje przerywane oznaczają zależności rozszerzające. Źródło: opracowanie własne.}
  \label{fig:przypadki_uzycia}
@@ -577,22 +796,22 @@ Granica między przygotowaniem modelu a czasem wykonania przebiega na artefakcie
  \begin{tikzpicture}[
  w/.style={draw, rounded corners=3pt, align=center, font=\small,
  text width=12.4cm, inner sep=5pt},
- modul/.style={draw, rounded corners=2pt, align=center, font=\scriptsize,
+ modul/.style={draw, rounded corners=2pt, align=center, font=\small,
  text width=3.6cm, minimum height=8mm, inner sep=2pt},
  strz/.style={-latex, thick}
  ]
  % warstwa 1
- \node[w, fill=black!5] (w1) at (0,0) {\textbf{Warstwa przygotowania danych i uczenia} \\[2pt] {\footnotesize stacja robocza: AMD Ryzen 5 3600, NVIDIA RTX 4070, Python}};
+ \node[w, fill=black!5] (w1) at (0,0) {\textbf{Warstwa przygotowania danych i uczenia} \\[2pt] {\small stacja robocza: AMD Ryzen 5 3600, NVIDIA RTX 4070, Python}};
  \node[modul, fill=EEBlue!12] (m11) at (-4.2,-1.15) {Akwizycja\\i walidacja obrazów};
  \node[modul, fill=EEBlue!12] (m12) at (0,-1.15) {Auto-anotacja\\GroundingDINO};
  \node[modul, fill=EEBlue!12] (m13) at (4.2,-1.15) {Trening YOLO11m\\(PyTorch, AMP)};
 
  % warstwa 2
- \node[w, fill=black!5] (w2) at (0,-2.9) {\textbf{Warstwa konwersji modelu} \\[2pt] {\footnotesize PyTorch $\rightarrow$ TensorFlow SavedModel $\rightarrow$ TensorFlow Lite FP16}};
+ \node[w, fill=black!5] (w2) at (0,-2.9) {\textbf{Warstwa konwersji modelu} \\[2pt] {\small PyTorch $\rightarrow$ TensorFlow SavedModel $\rightarrow$ TensorFlow Lite FP16}};
  \node[modul, fill=EETangerine!22] (m21) at (0,-4.05) {Artefakt \texttt{.tflite} FP16, $38{,}58$\,MiB};
 
  % warstwa 3
- \node[w, fill=black!5] (w3) at (0,-5.8) {\textbf{Warstwa wykonawcza (urządzenie mobilne)} \\[2pt] {\footnotesize Android, Kotlin, Jetpack Compose, CameraX, TFLite Interpreter}};
+ \node[w, fill=black!5] (w3) at (0,-5.8) {\textbf{Warstwa wykonawcza (urządzenie mobilne)} \\[2pt] {\small Android, Kotlin, Jetpack Compose, CameraX, TFLite Interpreter}};
  \node[modul, fill=EEUltramarine!14] (m31) at (-4.2,-6.95) {Akwizycja klatek\\CameraX};
  \node[modul, fill=EEUltramarine!14] (m32) at (0,-6.95) {Inferencja\\i dekodowanie tensora};
  \node[modul, fill=EEUltramarine!14] (m33) at (4.2,-6.95) {Prezentacja, ostrzeżenia\\i baza Room};
@@ -614,10 +833,10 @@ Kroki tego potoku -- od akwizycji klatki po nakładkę i zapis -- ilustruje rys.
 \begin{figure}[htbp]
  \centering
  \begin{tikzpicture}[
- blok/.style={draw, rounded corners=2pt, align=center, text width=9.2cm,
+ blok/.style={draw, rounded corners=2pt, align=center, text width=11.4cm,
  inner sep=3pt, font=\small, minimum height=7.5mm},
- polblok/.style={draw, rounded corners=2pt, align=center, text width=4.3cm,
- inner sep=3pt, font=\footnotesize, minimum height=8.5mm},
+ polblok/.style={draw, rounded corners=2pt, align=center, text width=5.4cm,
+ inner sep=3pt, font=\small, minimum height=8.5mm},
  akw/.style={blok, fill=EEBlue!12},
  inf/.style={blok, fill=EEUltramarine!12},
  bez/.style={blok, fill=EETangerine!18},
@@ -630,14 +849,14 @@ Kroki tego potoku -- od akwizycji klatki po nakładkę i zapis -- ilustruje rys.
  \node[inf] (n3) at (0,-2.30) {3. Interpreter TensorFlow Lite – model YOLO11m FP16};
  \node[inf] (n4) at (0,-3.45) {4. Surowy tensor wyjściowy $[1,\,151,\,8400]$};
  \node[inf] (n5) at (0,-4.60) {5. Szybka selekcja top-$50$ + bramka wstępna ($0{,}18$ toksyczne, $0{,}20$ inne)};
- \node[inf] (n6) at (0,-5.75) {6. Tłumienie niemaksymalne (class-agnostic NMS), $\mathrm{IoU}>0{,}45$};
+ \node[inf] (n6) at (0,-5.75) {6. Tłumienie niemaksymalne niezależne od klasy (NMS), $\mathrm{IoU}>0{,}45$};
  
  % Rozwidlenie sciezki toksycznej i jadalnej
- \node[poltox] (n7a) at (-2.45,-7.15) {7a. Ścieżka toksyczna:\\ostrzeżenie $\ge0{,}18$\\(bez konsensusu $4$/$5$)};
- \node[poled] (n7b) at (2.45,-7.15) {7b. Ścieżka jadalna:\\wymaga $\ge0{,}60$ oraz\\bufora konsensusu $4$/$5$};
+ \node[poltox] (n7a) at (-2.95,-7.15) {7a. Ścieżka toksyczna:\\ostrzeżenie $\ge0{,}18$\\(bez konsensusu $4$/$5$)};
+ \node[poled] (n7b) at (2.95,-7.15) {7b. Ścieżka jadalna:\\wymaga $\ge0{,}60$ oraz\\bufora konsensusu $4$/$5$};
  
- \node[bez] (n8) at (0,-8.55) {8. Filtr prezentacji \texttt{displayStatus} (ostrzeżenie / „Jadalny” / szary NEUTRAL)};
- \node[blok, fill=black!6] (n9) at (0,-9.70) {9. Nakładka AR (Compose) oraz baza Room (\texttt{MushroomFind}, flaga \texttt{voteConfirmed})};
+ \node[bez] (n8) at (0,-8.65) {8. Filtr prezentacji \texttt{displayStatus}:\\ostrzeżenie / „Jadalny” / szary NEUTRAL};
+ \node[blok, fill=black!6] (n9) at (0,-9.95) {9. Nakładka AR (Compose) oraz baza Room\\(\texttt{MushroomFind}, flaga \texttt{voteConfirmed})};
 
  \draw[strz] (n1) -- (n2);
  \draw[strz] (n2) -- (n3);
@@ -646,8 +865,8 @@ Kroki tego potoku -- od akwizycji klatki po nakładkę i zapis -- ilustruje rys.
  \draw[strz] (n5) -- (n6);
  \draw[strz] (n6.south) -- ++(0,-0.2) -| (n7a.north);
  \draw[strz] (n6.south) -- ++(0,-0.2) -| (n7b.north);
- \draw[strz] (n7a.south) |- ++(0,-0.2) -- (n8.north);
- \draw[strz] (n7b.south) |- ++(0,-0.2) -- (n8.north);
+ \draw[strz] (n7a.south) -- (n7a.south |- n8.north);
+ \draw[strz] (n7b.south) -- (n7b.south |- n8.north);
  \draw[strz] (n8) -- (n9);
  \end{tikzpicture}
  \caption{Potok przetwarzania klatki obrazu z uwzględnieniem bramkowania wstępnego i asymetrii ścieżek decyzyjnych. Źródło: opracowanie własne.}
@@ -660,7 +879,7 @@ Wstępnie przefiltrowane kandydatury podlegają bramkowaniu pewności na poziomi
 Wybór modelu to czterowymiarowy kompromis: dokładność, rozmiar binarny, opóźnienie inferencji i zużycie energii, wszystko przy spełnieniu budżetów z poprzedniego podrozdziału. Przeanalizowano cztery alternatywy:
 \begin{enumerate}
  \item YOLOv8n, reprezentujący wcześniejszą generację rodziny YOLO, o gorszym stosunku dokładności do liczby parametrów niż jego następca \cite{ultralytics2023yolov8}.
- \item Lżejszy wariant YOLO11 Nano (\texttt{YOLO11n}), atrakcyjny ze względu na minimalny rozmiar artefaktu TFLite, lecz o niedostatecznej pojemności reprezentacyjnej w zadaniu rozróżniania wielu gatunków bliźniaczych \cite{ultralytics2024yolo11}.
+ \item Lżejszy wariant YOLO11 Nano (\texttt{YOLO11n}), atrakcyjny ze względu na minimalny rozmiar artefaktu TFLite \cite{ultralytics2024yolo11}; uzyskany w ablacji model Nano osiągnął jednak znacznie niższą skuteczność niż Medium (podrozdz.~\ref{sec:ablacja}).
  \item Detektor MobileNet SSD, o niższej precyzji detekcji, niewystarczającej do rozróżniania gatunków bliźniaczych \cite{liu2016ssd}.
  \item Rodzina EfficientDet, której czas inferencji jest zbyt długi względem założeń pracy w reżimie czasu rzeczywistego.
 \end{enumerate}
@@ -674,36 +893,52 @@ Baza obejmuje $147$ klas i nie ma gotowych etykiet lokalizacyjnych. Ręczne ryso
 \begin{figure}[htbp]
  \centering
  \begin{tikzpicture}[
- etap/.style={draw, rounded corners=2pt, align=center, font=\scriptsize,
- text width=2.95cm, minimum height=9mm, inner sep=2.5pt},
+ etap/.style={draw, rounded corners=2pt, align=center, font=\small,
+ text width=5.0cm, minimum height=10mm, inner sep=3pt},
  src/.style={etap, fill=black!7},
  acq/.style={etap, fill=EEBlue!14},
  ann/.style={etap, fill=EEUltramarine!14},
  cln/.style={etap, fill=EETangerine!20},
+ brak/.style={etap, dashed, fill=white, text=black!70},
+ naglowek/.style={font=\small\bfseries, align=center},
  strz/.style={-latex, semithick}
  ]
- \node[src] (api) at (0,0) {iNaturalist REST API\\\texttt{quality\_grade}\\\texttt{=research}};
- \node[acq] (dl) at (3.9,0) {Skrypt \texttt{gather\_data}\\$105$ taksonów};
- \node[acq] (val) at (7.8,0) {Cel $\geq 1000$ zdjęć\\skip / retry HTTP};
- \node[acq] (purge) at (11.7,0) {Rozszerzenie\\do $147$ klas};
+ \node[src, text width=13.6cm] (api) at (0,0) {iNaturalist REST API, obserwacje \texttt{quality\_grade=research}};
 
- \node[ann] (dino) at (11.7,-2.1) {GroundingDINO\\zero-shot};
- \node[ann] (reg) at (7.8,-2.1) {Rejestr klas\\\texttt{class\_registry}\\ID $0$--$146$};
- \node[cln] (nms) at (3.9,-2.1) {Czyszczenie\\duplikatów ramek};
- \node[cln] (split) at (0,-2.1) {Izolacja testu\\po \texttt{obs\_id}};
+ \node[naglowek] at (-4.1,-0.95) {Korpus uczący (\texttt{train}/\texttt{val})};
+ \node[naglowek] at (4.1,-0.95) {Izolowany zbiór testowy};
 
- \node[src] (yaml) at (0,-3.9) {\texttt{data.yaml}\\\texttt{nc: 147}};
+ \node[acq] (dl) at (-4.1,-2.2) {\texttt{gather\_data.py}: $105$ taksonów,\\cel $\geq 1000$ zdjęć na klasę};
+ \node[acq] (ext) at (-4.1,-3.65) {Rozszerzenie do $147$ klas};
+ \node[ann] (dino) at (-4.1,-5.1) {GroundingDINO\\(\texttt{auto\_label.py}), fraza \texttt{"mushroom"}};
+ \node[cln] (nms) at (-4.1,-6.55) {Czyszczenie duplikatów ramek\\($\mathrm{IoS}$ i~odległość środków)};
+ \node[cln] (split) at (-4.1,-8.0) {Podział \texttt{train}/\texttt{val}\\(\texttt{split\_dataset.py})};
 
- \draw[strz] (api) -- (dl);
- \draw[strz] (dl) -- (val);
- \draw[strz] (val) -- (purge);
- \draw[strz] (purge) -- (dino);
- \draw[strz] (dino) -- (reg);
- \draw[strz] (reg) -- (nms);
+ \node[acq] (harv) at (4.1,-2.2) {\texttt{harvest\_clean\_test.py}:\\nowe \texttt{obs\_id} spoza \texttt{train}/\texttt{val},\\do $250$ zdjęć na klasę};
+ \node[ann] (dinot) at (4.1,-5.1) {GroundingDINO\\(\texttt{label\_clean\_test.py}), ten sam protokół};
+ \node[brak] (nonms) at (4.1,-6.55) {bez czyszczenia duplikatów ramek};
+ \node[cln] (chk) at (4.1,-8.0) {Weryfikacja: $0$ wspólnych \texttt{obs\_id}\\z~korpusem uczącym};
+
+ \node[ann, text width=2.0cm] (reg) at (0,-3.65) {Rejestr klas\\ID $0$--$146$};
+
+ \node[src, text width=13.6cm] (yaml) at (0,-9.6) {\texttt{data.yaml}: \texttt{train}, \texttt{val}, \texttt{test}, \texttt{nc: 147}};
+
+ \draw[strz] (api.south -| dl.north) -- (dl);
+ \draw[strz] (api.south -| harv.north) -- (harv);
+ \draw[strz] (dl) -- (ext);
+ \draw[strz] (ext) -- (dino);
+ \draw[strz] (dino) -- (nms);
  \draw[strz] (nms) -- (split);
- \draw[strz] (split) -- (yaml);
+ \draw[strz] (harv) -- (dinot);
+ \draw[strz] (dinot) -- (nonms);
+ \draw[strz] (nonms) -- (chk);
+ \draw[strz] (reg.south) |- (dino.east);
+ \draw[strz] (reg.south) |- (dinot.west);
+ \draw[strz, dashed] (split) -- node[above, font=\small] {\texttt{obs\_id}} (chk);
+ \draw[strz] (split.south) -- (split.south |- yaml.north);
+ \draw[strz] (chk.south) -- (chk.south |- yaml.north);
  \end{tikzpicture}
- \caption{Potok przygotowania zbioru: akwizycja z iNaturalist, dociągnięcie klas do progu $1000$ zdjęć, rozszerzenie do $147$ klas, auto-anotacja oraz izolacja zbioru testowego po \texttt{obs\_id}. Źródło: opracowanie własne.}
+ \caption{Potok przygotowania danych: korpus uczący z~czyszczeniem duplikatów ramek i~podziałem \texttt{train}/\texttt{val} oraz osobna ścieżka izolowanego zbioru testowego, pobranego z~nowych obserwacji i~nieczyszczonego z~duplikatów ramek. Źródło: opracowanie własne.}
  \label{fig:potok_danych}
 \end{figure}
 
@@ -732,13 +967,35 @@ Liczebność podziałów podano w tab.~\ref{tab:podzial_zbioru}. Obrazy i ramki 
 Skrypt \texttt{split\_dataset.py} wydzielał losowo, osobno dla każdej klasy dodanej w etapie 2 (identyfikatory $\ge 105$), po $10\%$ plików do \texttt{val} i do pierwotnego \texttt{test}, bez grupowania po \texttt{obs\_id}. Podział pierwszych $105$ klas nie jest odtworzony tym skryptem, a pierwotny \texttt{test} zastąpiono później zbiorem izolowanym. Różne zdjęcia tej samej obserwacji mogą zatem trafić do obu podziałów, co może nieznacznie zawyżać metryki walidacyjne doboru hiperparametrów. Izolacja po \texttt{obs\_id} obowiązuje wyłącznie dla zbioru testowego (weryfikacja: $0$ wspólnych \texttt{obs\_id} z korpusem uczącym). Nie jest to wyciek do ewaluacji końcowej, ale pozostaje ograniczeniem metodologicznym podziału \texttt{train}/\texttt{val}.
 
 \subsection{Akwizycja danych z serwisu iNaturalist}
-Zbiór uczący pochodzi z iNaturalist \cite{inaturalist} – platformy citizen science z publicznym interfejsem REST API (\url{https://api.inaturalist.org/v1/observations}). Kluczowy filtr: \texttt{quality\_grade=research}. Obserwacja na tym poziomie przeszła weryfikację przez co najmniej dwóch niezależnych identyfikatorów ze społeczności. Skrypt \texttt{gather\_data.py} odpytuje API stronicowanymi żądaniami dla każdego taksonu z listy $105$ gatunków, podmienia w adresie miniaturę \texttt{square} na wariant \texttt{large} i zapisuje plik lokalnie pod nazwą \texttt{\{obs\_id\}\_\{photo\_id\}.jpg}. Format anotacji lokalizacyjnych powstaje dopiero w kolejnym etapie (GroundingDINO); na tym kroku zbierane są same obrazy. Rys.~\ref{fig:coco_sample_web} pokazuje wyłącznie konwencję ramki otaczającej na przykładzie zbioru COCO \cite{lin2014coco}; nie są to fotografie grzybów z niniejszego zbioru.
+Zbiór uczący pochodzi z iNaturalist \cite{inaturalist} – platformy citizen science z publicznym interfejsem REST API (\url{https://api.inaturalist.org/v1/observations}). Kluczowy filtr: \texttt{quality\_grade=research}. Obserwacja na tym poziomie przeszła weryfikację przez co najmniej dwóch niezależnych identyfikatorów ze społeczności. Skrypt \texttt{gather\_data.py} odpytuje API stronicowanymi żądaniami dla każdego taksonu z listy $105$ gatunków, podmienia w adresie miniaturę \texttt{square} na wariant \texttt{large} i zapisuje plik lokalnie pod nazwą \texttt{\{obs\_id\}\_\{photo\_id\}.jpg}. Format anotacji lokalizacyjnych powstaje dopiero w kolejnym etapie (GroundingDINO); na tym kroku zbierane są same obrazy. Konwencję zapisu ramki otaczającej w~formacie YOLO, w~którym GroundingDINO zapisuje etykiety, pokazuje rys.~\ref{fig:format_yolo}.
 
 \begin{figure}[htbp]
  \centering
- \includegraphics[width=0.9\textwidth]{coco_dataset_sample_official}
- \caption{Przykładowe ramki BBOX ze zbioru COCO. Źródło: \cite{lin2014coco}.}
- \label{fig:coco_sample_web}
+ \begin{tikzpicture}[font=\small,
+  grzyb/.pic={
+   \fill[black!15, draw=black!50] (-0.25,0) rectangle (0.25,1.3);
+   \fill[#1, draw=black!50] (-1.05,1.2) arc (180:0:1.05 and 0.8) -- cycle;
+  },
+  strz/.style={latex-latex, thin}]
+  \draw[draw=black!60, fill=EEGold!8] (0,0) rectangle (6.4,4.2);
+  \pic at (3.4,0.9) {grzyb=EETangerine!80};
+  \draw[EEUltramarine, very thick] (2.25,0.75) rectangle (4.55,3.05);
+  \fill[EEUltramarine] (3.4,1.9) circle (2pt);
+  \node[anchor=west, fill=white, inner sep=1.5pt] at (3.7,1.9) {$(x_c, y_c)$};
+  \draw[thin] (3.4,1.9) -- (3.7,1.9);
+  \node[anchor=north west, font=\small] at (0.05,4.15) {$(0,0)$};
+  \draw[strz] (2.25,3.3) -- node[above] {$w$} (4.55,3.3);
+  \draw[strz] (4.8,0.75) -- node[right] {$h$} (4.8,3.05);
+  \draw[strz] (0,-0.3) -- node[below] {$W$} (6.4,-0.3);
+  \draw[strz] (-0.3,0) -- node[left] {$H$} (-0.3,4.2);
+  \node[anchor=north west, align=left, text width=8.4cm] at (7.1,4.1) {
+   Jeden wiersz pliku etykiet na jeden obiekt:\\[3pt]
+   \texttt{<klasa> <x\_c> <y\_c> <w> <h>}\\[6pt]
+   współrzędne środka oraz szerokość i wysokość ramki dzielone przez wymiary obrazu $W$ i $H$, czyli z przedziału $[0,1]$; początek układu w lewym górnym rogu obrazu.\\[6pt]
+   Ramka z rysunku: \texttt{0 0.531 0.548 0.359 0.548}};
+ \end{tikzpicture}
+ \caption{Zapis ramki otaczającej w~formacie YOLO: znormalizowane współrzędne środka oraz szerokość i~wysokość ramki. Źródło: opracowanie własne.}
+ \label{fig:format_yolo}
 \end{figure}
 
 Pobieranie jest sekwencyjne w ramach gatunku: jedna sesja HTTP (\texttt{requests.Session}) obsługuje wszystkie taksony, a między zapisami plików obowiązuje pauza $0{,}3$\,s, żeby nie przeciążać API. Cel operacyjny to $\geq 1000$ niepustych plików na klasę (do $20$ stron $\times$ $50$ obserwacji). Jeśli katalog gatunku już spełnia próg, skrypt pomija takson (\texttt{Skip}) i przechodzi dalej. Dzięki temu przerwany proces można wznawiać bez dublowania pracy.
@@ -913,17 +1170,17 @@ Rozkład $147$ klas objętych rejestrem względem kategorii toksykologicznej, zg
  -0.9/44/{Niejadalny}/{black!25},
  -1.8/27/{Trujący}/{EETangerine!70},
  -2.7/7/{Śmiertelnie trujący}/{red!55}}{
- \node[font=\scriptsize, anchor=east] at (-0.15,\y) {\etyk};
+ \node[font=\small, anchor=east] at (-0.15,\y) {\etyk};
  \fill[\kol, draw=black!50] (0,\y-0.28) rectangle (\n*\sk,\y+0.28);
- \node[font=\scriptsize, anchor=west] at (\n*\sk+0.12,\y) {\n};
+ \node[font=\small, anchor=west] at (\n*\sk+0.12,\y) {\n};
  }
  % os
  \draw[semithick] (0,-3.15) -- (80*\sk,-3.15);
  \foreach \x in {0,20,40,60,80}{
  \draw[semithick] (\x*\sk,-3.15) -- (\x*\sk,-3.28)
- node[below, font=\scriptsize] {\x};
+ node[below, font=\small] {\x};
  }
- \node[font=\scriptsize, anchor=north] at (40*\sk,-3.72) {liczba klas};
+ \node[font=\small, anchor=north] at (40*\sk,-3.72) {liczba klas};
  \end{tikzpicture}
  \caption{Liczebność kategorii toksykologicznych w rejestrze $147$ klas. Źródło: opracowanie własne.}
  \label{fig:rozklad_kategorii}
@@ -1035,23 +1292,23 @@ Ramkę uznawano za fantomowy duplikat wyłącznie wtedy, gdy jednocześnie speł
  \begin{tikzpicture}[
  ramka/.style={draw, thick},
  srodek/.style={circle, fill=EETangerine, inner sep=1.3pt},
- opis/.style={font=\footnotesize, align=center}
+ opis/.style={font=\small, align=center}
  ]
  % Przypadek A: duplikat fantomowy (zagniezdzenie, wspolny srodek)
  \draw[ramka, EEUltramarine] (0,0) rectangle (3.0,2.4);
  \draw[ramka, EEBlue] (0.45,0.4) rectangle (2.6,2.05);
  \node[srodek] at (1.5,1.2) {};
  \node[srodek] at (1.525,1.225) {};
- \node[opis] at (1.5,-0.55) {(a) duplikat fantomowy\\$\mathrm{IoU}\approx0{,}49$, $\mathrm{IoS}\approx0{,}99$\\$\mathrm{Center\_Distance}\approx0{,}00$};
- \node[opis, EETangerine] at (1.5,-1.75) {\textbf{usunięty}};
+ \node[opis, anchor=north] at (1.5,-0.2) {(a) duplikat fantomowy\\$\mathrm{IoU}\approx0{,}49$, $\mathrm{IoS}\approx0{,}99$\\$\mathrm{Center\_Distance}\approx0{,}00$};
+ \node[opis, EETangerine] at (1.5,-1.95) {\textbf{usunięty}};
 
  % Przypadek B: sasiadujace owocniki w kepie
  \draw[ramka, EEUltramarine] (6.0,0) rectangle (8.4,2.4);
  \draw[ramka, EEBlue] (7.6,0.15) rectangle (10.0,2.25);
  \node[srodek] at (7.2,1.2) {};
  \node[srodek] at (8.8,1.2) {};
- \node[opis] at (8.0,-0.55) {(b) sąsiadujące owocniki\\$\mathrm{IoU}\approx0{,}17$, $\mathrm{IoS}\approx0{,}30$\\$\mathrm{Center\_Distance}$ znaczna};
- \node[opis, EEUltramarine] at (8.0,-1.75) {\textbf{zachowane}};
+ \node[opis, anchor=north] at (8.0,-0.2) {(b) sąsiadujące owocniki\\$\mathrm{IoU}\approx0{,}17$, $\mathrm{IoS}\approx0{,}30$\\$\mathrm{Center\_Distance}$ znaczna};
+ \node[opis, EEUltramarine] at (8.0,-1.95) {\textbf{zachowane}};
  \end{tikzpicture}
  \caption{Rozróżnienie duplikatu fantomowego od sąsiadujących owocników przez koniunkcję kryteriów $\mathrm{IoS}$ i $\mathrm{Center\_Distance}$. Źródło: opracowanie własne.}
  \label{fig:ios_geometria}
@@ -1143,7 +1400,7 @@ Po przygotowaniu zbioru danych model YOLO11m trenowano w środowisku PyTorch, a 
 \subsection{Środowisko uczenia i parametry treningu YOLO11m}
 Stacja robocza: AMD Ryzen~5~3600, $32$\,GB DDR4, NVIDIA RTX~4070 ($12$\,GB VRAM), CUDA. Stos programowy: Python $3.11+$, PyTorch $2.x$, CUDA~$12.x$, Ultralytics \cite{pytorch, ultralytics2024yolo11}. Skrypt \texttt{train.py} inicjalizuje model, wczytuje \texttt{data.yaml} i uruchamia trening na GPU bez ręcznej interwencji. Oba etapy uczenia korzystają z tego samego skryptu; różnią się wagami startowymi, liczbą epok, rozmiarem wsadu i liczbą procesów ładujących dane (tab.~\ref{tab:parametry_treningu}).
 
-Architektura bazowa: YOLO11 Medium, $20\,143\,369$ parametrów i złożoność $68{,}3$\,GFLOPs według podsumowania modelu Ultralytics dla $147$ klas \cite{ultralytics2024yolo11}. Wariant Nano nie radzi sobie z $147$ klasami, w tym z gatunkami bliźniaczymi (ablacja w rozdz.~\ref{chap:badania}). Wariantu Large nie uruchamiano: nie ma dla niego pomiaru RAM ani opóźnienia, a większy artefakt wykraczałby poza przyjęty budżet pliku. Medium mieści się w przyjętym budżecie rozmiaru pliku FP16. Wagi startują z COCO (\texttt{yolo11m.pt}) – uczenie transferowe \cite{lin2014coco}: niskopoziomowe filtry krawędzi i tekstur wyuczone na ogólnym zbiorze COCO stanowią punkt startowy. Nie stosowano zamrażania warstw (parametr \texttt{freeze} pozostawiono domyślny, \texttt{None}), więc dostrajane są wszystkie warstwy sieci.
+Architektura bazowa: YOLO11 Medium, $20\,143\,369$ parametrów i złożoność $68{,}3$\,GFLOPs według podsumowania modelu Ultralytics dla $147$ klas \cite{ultralytics2024yolo11}. Uzyskany w ablacji model Nano osiągnął na tym samym izolowanym teście znacznie niższą skuteczność; warunki jego uczenia i porównanie opisano w podrozdz.~\ref{sec:ablacja}. Wariantu Large nie uruchamiano: nie ma dla niego pomiaru RAM ani opóźnienia, a większy artefakt wykraczałby poza przyjęty budżet pliku. Medium mieści się w przyjętym budżecie rozmiaru pliku FP16. Wagi startują z COCO (\texttt{yolo11m.pt}) – uczenie transferowe \cite{lin2014coco}: niskopoziomowe filtry krawędzi i tekstur wyuczone na ogólnym zbiorze COCO stanowią punkt startowy. Nie stosowano zamrażania warstw (parametr \texttt{freeze} pozostawiono domyślny, \texttt{None}), więc dostrajane są wszystkie warstwy sieci.
 
 Rozdzielczość wejściowa: $640\times640$ pikseli w obu etapach. Biblioteka Ultralytics domyślnie aktywuje mieszaną precyzję (AMP/FP16), co na rdzeniach Tensor Core układu RTX~4070 skraca czas epoki bez destabilizacji gradientów. Domyślny harmonogram uczenia dba o stopniowe wygaszanie współczynnika w końcowej fazie zbieżności.
 
@@ -1151,7 +1408,7 @@ Trening podzielono na dwa etapy odpowiadające przyrostowej budowie rejestru kla
 
 Etap podstawowy (przebieg \texttt{train-6}): pierwsze $105$ klas rejestru (identyfikatory $0$--$104$), \texttt{batch=16}, \texttt{workers=4}, wczesne zatrzymanie z \texttt{patience=40} na metryce walidacyjnej. Brak poprawy w ciągu $40$ epok kończy etap i zachowuje najlepsze wagi.
 
-Etap dostrajania (przebieg \texttt{fine\_147classes\_v2}): pełny zestaw $147$ klas, inicjalizacja wagami \texttt{best.pt} etapu podstawowego. Warstwy o zgodnych wymiarach przejmują wagi etapu podstawowego, natomiast końcowe warstwy klasyfikacyjne głowicy, których wymiar zależy od liczby klas, inicjalizowane są od nowa. Wsad zmniejszono do \texttt{batch=8}, a liczbę procesów ładujących do \texttt{workers=2}, aby zmieścić przebieg w zasobach stacji ($12$\,GB VRAM, $32$\,GB RAM). Wszystkie warstwy pozostają odmrożone. Czas trwania: $15$ epok (\texttt{epochs=15}), bez wczesnego zatrzymania (\texttt{patience=0}). Powtarzalność przebiegu zapewniają domyślne ustawienia \texttt{seed=0} i \texttt{deterministic=True}.
+Etap dostrajania (przebieg \texttt{fine\_147classes\_v2}): pełny zestaw $147$ klas, inicjalizacja wagami \texttt{best.pt} etapu podstawowego. Warstwy o zgodnych wymiarach przejmują wagi etapu podstawowego. Wymiar końcowej warstwy klasyfikacyjnej głowicy zależy od liczby klas; przy domyślnym ustawieniu \texttt{cls\_remap=True} Ultralytics przenosi do niej wiersze $105$ klas o~zgodnych nazwach, a~wiersze $42$ nowych klas inicjalizuje od nowa (rys.~\ref{fig:transfer_learning_web}). Wsad zmniejszono do \texttt{batch=8}, a liczbę procesów ładujących do \texttt{workers=2}, aby zmieścić przebieg w zasobach stacji ($12$\,GB VRAM, $32$\,GB RAM). Wszystkie warstwy pozostają odmrożone. Czas trwania: $15$ epok (\texttt{epochs=15}), bez wczesnego zatrzymania (\texttt{patience=0}). Powtarzalność przebiegu zapewniają domyślne ustawienia \texttt{seed=0} i \texttt{deterministic=True}.
 
 Konfigurację wywołania treningu dostrajającego, wraz z rozstrzyganiem urządzenia obliczeniowego, przedstawiono na listingu \ref{lst:train}.
 
@@ -1303,7 +1560,7 @@ Strukturę tensora wyjściowego skompilowanego modelu przedstawiono na rys.~\ref
 \begin{figure}[htbp]
  \centering
  \begin{tikzpicture}[
- opis/.style={font=\footnotesize, align=center},
+ opis/.style={font=\small, align=center},
  strz/.style={-latex, semithick}
  ]
  % Kanaly (os pionowa)
@@ -1366,8 +1623,30 @@ Ekran główny to Compose: \texttt{MushroomCameraScreen} trzyma uprawnienia, pod
 
 \begin{figure}[htbp]
  \centering
- \includegraphics[width=0.9\textwidth]{camerax_arch_official}
- \caption{Architektura biblioteki CameraX z modułem ImageAnalysis. Źródło: \cite{camerax}.}
+ \begin{tikzpicture}[font=\small,
+  uc/.style={draw, fill=EEGold!30, align=center, text width=2.9cm, minimum height=8mm},
+  cel/.style={draw, fill=EEBlue!22, align=left, text width=4.8cm, minimum height=8mm, inner sep=3pt},
+  strz/.style={-latex, semithick}]
+  \node[uc] (pv) at (0,0) {\texttt{Preview}};
+  \node[uc] (ic) at (0,-1.1) {\texttt{ImageCapture}};
+  \node[uc] (vc) at (0,-2.2) {\texttt{VideoCapture}};
+  \node[uc] (ia) at (0,-3.3) {\texttt{ImageAnalysis}};
+  \node[cel] (t1) at (6.0,0) {\texttt{setSurfaceProvider(...)}\\podgląd w \texttt{PreviewView}};
+  \node[cel] (t2) at (6.0,-1.1) {\texttt{takePicture(...)}\\zapis zdjęcia};
+  \node[cel] (t3) at (6.0,-2.2) {\texttt{Recording}\\nagrywanie wideo};
+  \node[cel] (t4) at (6.0,-3.3) {\texttt{setAnalyzer(...)}\\klatki do analizy w kodzie};
+  \foreach \a/\b in {pv/t1, ic/t2, vc/t3, ia/t4} \draw[strz] (\a) -- (\b);
+  \begin{scope}[on background layer]
+   \node[draw, rounded corners=4pt, fill=black!4, fit=(pv)(ia), inner sep=6pt, label={[font=\small\bfseries]above:przypadki użycia (\textit{use cases})}] (grupa) {};
+  \end{scope}
+  \node[draw, fill=black!8, align=center, text width=3.0cm, minimum height=12mm] (cp) at (-5.3,-1.65) {\texttt{ProcessCamera-}\\\texttt{Provider}};
+  \node[draw, fill=black!8, align=center, text width=3.0cm, minimum height=10mm] (lc) at (-5.3,-3.6) {cykl życia\\(\texttt{LifecycleOwner})};
+  \node[draw, fill=black!8, align=center, text width=3.0cm, minimum height=10mm] (cam) at (-5.3,0.3) {kamera urządzenia};
+  \draw[strz] (cam) -- (cp);
+  \draw[strz] (lc) -- (cp);
+  \draw[strz] (cp) -- node[above, align=center] {\texttt{bindTo-}\\\texttt{Lifecycle()}} (grupa.west |- cp);
+ \end{tikzpicture}
+ \caption{Przypadki użycia biblioteki CameraX powiązane z~cyklem życia aplikacji. Źródło: opracowanie własne na podstawie \cite{camerax}.}
  \label{fig:camerax_web}
 \end{figure}
 
@@ -1553,7 +1832,7 @@ Rozdzielenie warunku pewności od warunku czasowego bufora konsensusu wynika z z
 \begin{figure}[htbp]
  \centering
  \begin{tikzpicture}[
- opis/.style={font=\footnotesize, align=center},
+ opis/.style={font=\small, align=center},
  strz/.style={-latex, semithick}
  ]
  % Os pewnosci
@@ -1646,14 +1925,14 @@ Zasadę działania okna przesuwnego, wraz z przykładowym przebiegiem prowadząc
  \centering
  \begin{tikzpicture}[
  klatka/.style={draw, minimum width=1.15cm, minimum height=0.72cm,
- font=\footnotesize, inner sep=1pt},
+ font=\small, inner sep=1pt},
  zgodna/.style={klatka, fill=EEBlue!28},
  odstajaca/.style={klatka, fill=EETangerine!45},
- opis/.style={font=\footnotesize, align=left}
+ opis/.style={font=\small, align=left}
  ]
  % Naglowek osi klatek
  \foreach \i/\x in {1/0, 2/1.25, 3/2.5, 4/3.75, 5/5.0}{
- \node[font=\scriptsize] at (\x,0.75) {$k_{\i}$};
+ \node[font=\small] at (\x,0.75) {$k_{\i}$};
  }
 
  % Przebieg A: 4 z 5 -> potwierdzone
@@ -1742,24 +2021,24 @@ Metoda \texttt{toTracked} (linie 46--47) przekazuje wynik głosowania do warstwy
 \begin{figure}[htbp]
  \centering
  \begin{tikzpicture}[
- stan/.style={draw, rounded corners=4pt, align=center, font=\scriptsize,
+ stan/.style={draw, rounded corners=4pt, align=center, font=\small,
  text width=2.5cm, minimum height=9mm, inner sep=2.5pt},
  nowy/.style={stan, fill=black!7},
  akt/.style={stan, fill=EEBlue!14},
  pot/.style={stan, fill=EETangerine!25},
  kon/.style={stan, fill=black!12},
- p/.style={-latex, semithick, font=\scriptsize}
+ p/.style={-latex, semithick, font=\small}
  ]
  \node[nowy] (n) at (0,0) {\textsc{Nowy}\\okno: $1$ klatka};
- \node[akt] (a) at (4.6,0) {\textsc{Śledzony}\\dopasowanie IoU};
- \node[pot] (p) at (9.2,0) {\textsc{Potwierdzony}\\$4$/$5$ zgodnych};
- \node[kon] (k) at (4.6,-3.4) {\textsc{Wygasły}\\brak dopasowania};
+ \node[akt] (a) at (5.0,0) {\textsc{Śledzony}\\dopasowanie IoU};
+ \node[pot] (p) at (10.0,0) {\textsc{Potwierdzony}\\$4$/$5$ zgodnych};
+ \node[kon] (k) at (5.0,-3.4) {\textsc{Wygasły}\\brak dopasowania};
 
- \draw[p] (-1.7,0) -- node[above] {detekcja} (n);
+ \draw[p] (-3.0,0) -- node[above] {detekcja} (n.west);
  \draw[p] (n) -- node[above, align=center] {kolejna\\klatka} (a);
  \draw[p] (a) to[bend left=22] node[above, align=center] {konsensus\\osiągnięty} (p);
  \draw[p] (p) to[bend left=22] node[below, align=center] {zmiana klasy\\w oknie} (a);
- \draw[p] (a) -- node[right, align=left, xshift=2pt] {przekroczony\\limit czasu} (k);
+ \draw[p] (a) -- node[left, align=right, xshift=-2pt] {przekroczony\\limit czasu} (k);
  \draw[p] (p.south) |- node[pos=0.75, above] {utrata obiektu} (k.east);
  \end{tikzpicture}
  \caption{Cykl życia pojedynczego toru w module \texttt{DetectionTracker}: przejście do stanu potwierdzonego wymaga konsensusu $4$ z $5$ klatek i jest odwracalne. Źródło: opracowanie własne.}
@@ -1771,8 +2050,21 @@ Historia znalezisk przechowuje się między uruchomieniami aplikacji. Persystenc
 
 \begin{figure}[htbp]
  \centering
- \includegraphics[width=0.85\textwidth]{room_db_arch_official}
- \caption{Struktura lokalnej bazy danych Room. Źródło: \cite{androidroom}.}
+ \begin{tikzpicture}[font=\small,
+  b/.style={draw, rounded corners=4pt, align=center, minimum height=11mm},
+  strz/.style={-latex, semithick}]
+  \node[b, fill=EEBlue!25, minimum width=12.4cm] (db) at (0,0) {baza danych Room (\texttt{RoomDatabase})};
+  \node[b, fill=EEUltramarine!14, minimum width=4.8cm] (dao) at (-1.6,-2.2) {obiekty dostępu do danych (DAO)};
+  \node[b, fill=EETangerine!25, minimum width=2.8cm] (ent) at (3.4,-3.0) {encje (\textit{Entities})};
+  \node[b, fill=black!10, minimum width=12.4cm] (app) at (0,-6.0) {pozostała część aplikacji};
+  \draw[strz] (-5.6,-0.55) -- (-5.6,-5.45);
+  \draw[strz] (-5.3,-5.45) -- node[right, pos=0.3, align=left] {pobranie\\DAO} (-5.3,-0.55);
+  \draw[strz] (-1.75,-2.75) -- (-1.75,-5.45);
+  \draw[strz] (-1.45,-5.45) -- node[right, align=left] {pobranie encji z~bazy;\\zapis zmian w~bazie} (-1.45,-2.75);
+  \draw[strz] (3.25,-3.55) -- (3.25,-5.45);
+  \draw[strz] (3.55,-5.45) -- node[right, align=left] {odczyt i zapis\\wartości pól} (3.55,-3.55);
+ \end{tikzpicture}
+ \caption{Elementy biblioteki Room i~ich relacje z~resztą aplikacji. Źródło: opracowanie własne na podstawie \cite{androidroom}.}
  \label{fig:room_db_web}
 \end{figure}
 
@@ -1866,7 +2158,7 @@ Interpretację geometryczną licznika i mianownika powyższego ilorazu, wraz z w
  \fill[EEUltramarine!55] (1.1,0.6) rectangle (2.4,1.8);
  \draw[EEUltramarine, very thick] (0,0) rectangle (2.4,1.8);
  \draw[EETangerine, very thick] (1.1,0.6) rectangle (3.5,2.4);
- \node[font=\scriptsize, anchor=north] at (1.75,-0.25) {(a) $\lvert B_p \cap B_{gt}\rvert$};
+ \node[font=\small, anchor=north] at (1.75,-0.25) {(a) $\lvert B_p \cap B_{gt}\rvert$};
  \end{scope}
  %, (b) suma
  \begin{scope}[shift={(5.0,0)}]
@@ -1874,14 +2166,14 @@ Interpretację geometryczną licznika i mianownika powyższego ilorazu, wraz z w
  \fill[black!20] (1.1,0.6) rectangle (3.5,2.4);
  \draw[EEUltramarine, very thick] (0,0) rectangle (2.4,1.8);
  \draw[EETangerine, very thick] (1.1,0.6) rectangle (3.5,2.4);
- \node[font=\scriptsize, anchor=north] at (1.75,-0.25) {(b) $\lvert B_p \cup B_{gt}\rvert$};
+ \node[font=\small, anchor=north] at (1.75,-0.25) {(b) $\lvert B_p \cup B_{gt}\rvert$};
  \end{scope}
  % legenda
  \draw[EEUltramarine, very thick] (9.4,1.9) -- (10.0,1.9);
- \node[font=\scriptsize, anchor=west] at (10.1,1.9) {$B_{gt}$ – ramka referencyjna};
+ \node[font=\small, anchor=west] at (10.1,1.9) {$B_{gt}$ – ramka referencyjna};
  \draw[EETangerine, very thick] (9.4,1.35) -- (10.0,1.35);
- \node[font=\scriptsize, anchor=west] at (10.1,1.35) {$B_p$. Ramka predykowana};
- \node[font=\scriptsize, anchor=west, align=left] at (9.4,0.45)
+ \node[font=\small, anchor=west] at (10.1,1.35) {$B_p$. Ramka predykowana};
+ \node[font=\small, anchor=west, align=left] at (9.4,0.45)
  {$\mathrm{IoU}\ge0{,}50 \Rightarrow TP$\\[1pt] $\mathrm{IoU}<0{,}50 \Rightarrow FP$ oraz $FN$};
  \end{tikzpicture}
  \caption{Geometryczna interpretacja współczynnika IoU oraz reguła kwalifikacji detekcji przy progu $0{,}50$. Źródło: opracowanie własne.}
@@ -2080,20 +2372,8 @@ Dla wag PyTorch para progów obniża CFPR względem baseline ($H_2$ spełniona).
 
 \begin{figure}[htbp]
  \centering
- \begin{subfigure}[t]{0.48\textwidth}
-  \centering
-  \includegraphics[width=\linewidth]{wyniki/safety_matrix_asymmetric}
-  \caption{Para $0{,}18$/$0{,}60$, $\mathrm{CFPR}=2{,}06\%$.}
-  \label{fig:safety_matrix_asymm}
- \end{subfigure}
- \hfill
- \begin{subfigure}[t]{0.48\textwidth}
-  \centering
-  \includegraphics[width=\linewidth]{wyniki/safety_matrix_global}
-  \caption{Próg $\tau=0{,}30$, $\mathrm{CFPR}=3{,}66\%$.}
-  \label{fig:safety_matrix_glob}
- \end{subfigure}
- \caption{Macierze ryzyka na izolowanym teście (wagi PyTorch). Wiersze: EDIBLE / INEDIBLE / TOXIC. Kolumny: JADALNY / NEUTRAL / OSTRZEZENIE. Źródło: opracowanie własne.}
+ \includegraphics[width=\textwidth]{wyniki/macierze_ryzyka}
+ \caption{Macierze ryzyka na izolowanym teście (wagi PyTorch): kategoria z~rejestru wobec statusu przyznanego przez aplikację. Źródło: opracowanie własne na podstawie \texttt{safety\_matrix\_asymmetric.csv} i~\texttt{safety\_matrix\_global.csv}.}
  \label{fig:safety_matrix_h2}
 \end{figure}
 
@@ -2101,13 +2381,13 @@ Uzyskany CFPR $2{,}06\%$ (PyTorch) należy interpretować ostrożnie. $327$ z $1
 
 \textbf{Pochodzenie progów.} Para $(\mathrm{conf}_{\mathrm{toxic}},\,\mathrm{conf}_{\mathrm{edible}})=(0{,}18,\,0{,}60)$ została wpisana do rejestru aplikacji (\texttt{MushroomRegistry.kt}) 11 sierpnia 2026~r., czyli przed zbudowaniem izolowanego zbioru testowego (skrypty \texttt{harvest\_clean\_test.py} i \texttt{label\_clean\_test.py}, 18--19 sierpnia 2026~r.). Zastąpiła ona wcześniejsze wartości robocze, w tym jeden próg globalny $0{,}304$ opisany niżej. Wybór opierał się na asymetrycznej przesłance bezpieczeństwa: możliwie wczesne ostrzeganie o~gatunkach toksycznych (niski próg $0{,}18$) i~konserwatywna asercja jadalności (wysoki próg $0{,}60$). Przy ustalaniu progów dostępne były jedynie wyniki z~poprzedniego podziału testowego, który -- jak wykazano później -- dzielił obserwacje (\texttt{obs\_id}) z~korpusem uczącym. Nie można więc wykluczyć, że wartości $0{,}18$ i $0{,}60$ były pośrednio inspirowane krzywymi z~tamtego, przeciekającego podziału. Wyniki izolowanego testu -- przeciągnięcie progu z~tab.~\ref{tab:threshold_sweep} i~macierze z~tab.~\ref{tab:cfpr_porownanie} -- powstały po zamrożeniu progów i~nie posłużyły do ich zmiany.
 
-Przeciągnięcie progu (ang. \textit{confidence threshold sweep}) w~zakresie $0{,}05$--$0{,}95$ (skrypt \texttt{test3\_threshold\_sweep.py}) charakteryzuje zatem kompromis już przyjętych progów, a~nie jest procedurą ich doboru. Para $0{,}18$/$0{,}60$ jest przy tym \emph{nieoptymalna} względem $F_1$ ($F_1=0{,}7801$ utrzymuje się na całym przedziale $\mathrm{conf}=0{,}05$--$0{,}20$). W~zakresie $\mathrm{conf}\le 0{,}20$ raportowane przez Ultralytics $P$, $R$ i~$F_1$ pozostają praktycznie stałe (tab.~\ref{tab:threshold_sweep}), podczas gdy $mAP_{50}$ maleje monotonicznie; z~samej tabeli nie wynika więc, że próg $0{,}05$ generuje więcej fałszywych alarmów niż $0{,}20$.
+Przeciągnięcie progu (ang. \textit{confidence threshold sweep}) w~zakresie $0{,}05$--$0{,}95$ (skrypt \texttt{test3\_threshold\_sweep.py}) stosuje jeden wspólny próg pewności do predykcji wszystkich klas i~opisuje jego wpływ na ogólną jakość rozpoznawania. Nie opisuje działania pary $0{,}18$/$0{,}60$: przy wspólnym progu $0{,}60$ odrzucane są również predykcje gatunków toksycznych o~pewności np.\ $0{,}40$, które w~aplikacji przekraczają próg ostrzeżenia $0{,}18$. Progi $0{,}18$ i~$0{,}60$ przyjęto zgodnie z~założeniem wczesnego ostrzegania o~gatunkach toksycznych i~ostrożnego przyznawania statusu „Jadalny”. Nie dobierano ich przez maksymalizację $F_1$. W~zakresie $\mathrm{conf}\le 0{,}20$ raportowane przez Ultralytics $P$, $R$ i~$F_1$ pozostają praktycznie stałe (tab.~\ref{tab:threshold_sweep}), podczas gdy $mAP_{50}$ maleje monotonicznie; z~samej tabeli nie wynika więc, że próg $0{,}05$ generuje więcej fałszywych alarmów niż $0{,}20$.
 
-We wcześniejszej iteracji polityki progów, poprzedzającej wprowadzenie podziału asymetrycznego, aplikacja korzystała z pojedynczego, globalnego progu operacyjnego $\mathrm{conf}=0{,}304$. Najbliższy zarejestrowany węzeł przeciągnięcia na izolowanym teście ($\mathrm{conf}=0{,}30$) daje: precyzja $P=80{,}41\%$, czułość $R=75{,}18\%$, miara $F_1=77{,}71\%$ oraz $mAP_{50}=71{,}01\%$. Pojedynczy próg globalny tego rzędu równoważy $P$ i $R$ w ujęciu zagregowanym, nie różnicuje jednak ryzyka konsumpcyjnego pomiędzy gatunkami jadalnymi a trującymi. Dlatego zastąpiono go parą $(\mathrm{conf}_{\mathrm{toxic}},\,\mathrm{conf}_{\mathrm{edible}})=(0{,}18,\,0{,}60)$. Jako docelowy punkt asercji jadalności przyjęto $\mathrm{conf}_{\mathrm{edible}}=0{,}60$, natomiast próg ostrzeżeń toksycznych ustalono na $\mathrm{conf}_{\mathrm{toxic}}=0{,}18$. Wybrane węzły przeciągnięcia zestawiono w tab.~\ref{tab:threshold_sweep}. Przebieg $F_1$ przedstawia rys.~\ref{fig:threshold_sweep_f1}.
+We wcześniejszej iteracji polityki progów, poprzedzającej wprowadzenie podziału asymetrycznego, aplikacja korzystała z pojedynczego, globalnego progu operacyjnego $\mathrm{conf}=0{,}304$. Najbliższy zarejestrowany węzeł przeciągnięcia na izolowanym teście ($\mathrm{conf}=0{,}30$) daje: precyzja $P=80{,}41\%$, czułość $R=75{,}18\%$, miara $F_1=77{,}71\%$ oraz $mAP_{50}=71{,}01\%$. Pojedynczy próg globalny tego rzędu równoważy $P$ i $R$ w ujęciu zagregowanym, nie różnicuje jednak ryzyka konsumpcyjnego pomiędzy gatunkami jadalnymi a trującymi. Dlatego zastąpiono go parą $(\mathrm{conf}_{\mathrm{toxic}},\,\mathrm{conf}_{\mathrm{edible}})=(0{,}18,\,0{,}60)$. Jako docelowy punkt asercji jadalności przyjęto $\mathrm{conf}_{\mathrm{edible}}=0{,}60$, natomiast próg ostrzeżeń toksycznych ustalono na $\mathrm{conf}_{\mathrm{toxic}}=0{,}18$. Wybrane węzły przeciągnięcia wspólnego progu zestawiono w tab.~\ref{tab:threshold_sweep}, a~przebieg $P$, $R$ i~$F_1$ przedstawia rys.~\ref{fig:threshold_sweep_f1}.
 
 \begin{table}[htbp]
  \centering
- \caption{Wybrane węzły przeciągnięcia progu pewności detekcji w zakresie $0{,}05$--$0{,}95$. Źródło: opracowanie własne na podstawie \texttt{threshold\_sweep.csv}.}
+ \caption{Wybrane węzły przeciągnięcia jednego wspólnego progu pewności, stosowanego do wszystkich klas, w zakresie $0{,}05$--$0{,}95$. Tabela nie opisuje działania pary $0{,}18$/$0{,}60$. Źródło: opracowanie własne na podstawie \texttt{threshold\_sweep.csv}.}
  \label{tab:threshold_sweep}
  \begin{tabular}{|c|c|c|c|c|p{4.4cm}|}
  \hline
@@ -2115,17 +2395,17 @@ We wcześniejszej iteracji polityki progów, poprzedzającej wprowadzenie podzia
  \hline \hline
  $0{,}05$ & $0{,}8090$ & $0{,}7532$ & $\mathbf{0{,}7801}$ & $0{,}7926$ & początek plateau $F_1$ \\
  \hline
- $0{,}15$ & $0{,}8090$ & $0{,}7532$ & $0{,}7801$ & $0{,}7538$ & węzeł poniżej progu toksycznego $0{,}18$ \\
+ $0{,}15$ & $0{,}8090$ & $0{,}7532$ & $0{,}7801$ & $0{,}7538$ & --- \\
  \hline
- $0{,}20$ & $0{,}8090$ & $0{,}7532$ & $0{,}7801$ & $0{,}7390$ & dolna granica pasma neutralnego \\
+ $0{,}20$ & $0{,}8090$ & $0{,}7532$ & $0{,}7801$ & $0{,}7390$ & koniec plateau $F_1$ \\
  \hline
- $0{,}30$ & $0{,}8041$ & $0{,}7518$ & $0{,}7771$ & $0{,}7101$ & dawny próg globalny \\
+ $0{,}30$ & $0{,}8041$ & $0{,}7518$ & $0{,}7771$ & $0{,}7101$ & najbliżej wcześniejszego progu globalnego $0{,}304$ \\
  \hline
  $0{,}45$ & $0{,}8488$ & $0{,}6988$ & $0{,}7665$ & $0{,}6668$ & --- \\
  \hline
- $0{,}55$ & $0{,}8726$ & $0{,}6582$ & $0{,}7504$ & $0{,}6325$ & węzeł przed progiem jadalnym $0{,}60$ \\
+ $0{,}55$ & $0{,}8726$ & $0{,}6582$ & $0{,}7504$ & $0{,}6325$ & --- \\
  \hline
- $0{,}60$ & $0{,}8827$ & $0{,}6352$ & $0{,}7388$ & $0{,}6129$ & \textbf{próg asercji jadalności} \\
+ $0{,}60$ & $0{,}8827$ & $0{,}6352$ & $0{,}7388$ & $0{,}6129$ & wspólny próg $0{,}60$ dla wszystkich klas \\
  \hline
  $0{,}75$ & $0{,}9125$ & $0{,}5448$ & $0{,}6822$ & $0{,}5326$ & --- \\
  \hline
@@ -2134,12 +2414,14 @@ We wcześniejszej iteracji polityki progów, poprzedzającej wprowadzenie podzia
  \end{tabular}
 \end{table}
 
-Zestawienie ilustruje kompromis, jaki niesie przyjęty wcześniej próg asercji jadalności: przejście od $\mathrm{conf}=0{,}30$ do $\mathrm{conf}=0{,}60$ podnosi precyzję z $80{,}41\%$ do $88{,}27\%$ kosztem spadku czułości z $75{,}18\%$ do $63{,}52\%$. W zastosowaniu ogólnym byłby to kompromis niekorzystny, ponieważ miara $F_1$ maleje z $0{,}7771$ do $0{,}7388$. W rozważanym zadaniu utrata czułości oznacza jednak wyłącznie brak zielonej etykiety dla części owocników rzeczywiście jadalnych (niedogodność, nie zagrożenie), podczas gdy przyrost precyzji bezpośrednio redukuje liczbę błędnych asercji jadalności. Symetryczna miara $F_1$ nie jest zatem właściwym kryterium oceny progu w warstwie decyzyjnej tego systemu.
+Zestawienie pokazuje, jak zmienia się ogólna jakość rozpoznawania po podniesieniu wspólnego progu: przejście od $\mathrm{conf}=0{,}30$ do $\mathrm{conf}=0{,}60$ podnosi precyzję z~$80{,}41\%$ do $88{,}27\%$ kosztem spadku czułości z~$75{,}18\%$ do $63{,}52\%$, a~miara $F_1$ maleje z~$0{,}7771$ do $0{,}7388$. Są to wartości zagregowane po wszystkich klasach przy jednym wspólnym progu. Nie pokazują osobno, ile owocników jadalnych przestaje otrzymywać status „Jadalny”, i~nie pozwalają utożsamić wzrostu ogólnej precyzji ze zmniejszeniem liczby gatunków trujących oznaczonych jako jadalne.
+
+Działanie pary $0{,}18$/$0{,}60$ w~aplikacji ocenia się na podstawie tab.~\ref{tab:cfpr_porownanie}--\ref{tab:macierz_ryzyka_global}, które porównują statusy przyznawane przez obie polityki na tym samym teście. Para progów obniża odsetek obiektów toksycznych błędnie oznaczonych jako „Jadalny” z~$3{,}64\%$ do $2{,}11\%$ dla artefaktu TFLite FP16 oraz z~$3{,}66\%$ do $2{,}06\%$ dla wag PyTorch (tab.~\ref{tab:cfpr_porownanie}). Ceną jest rzadsze przyznawanie statusu „Jadalny” owocnikom rzeczywiście jadalnym: dla wag PyTorch otrzymuje go $21\,228$ z~$33\,301$ obiektów jadalnych wobec $25\,746$ przy progu $\tau=0{,}30$, a~pozostałe trafiają głównie do statusu neutralnego (tab.~\ref{tab:macierz_ryzyka} i~\ref{tab:macierz_ryzyka_global}). Ostrzeżeń na obiektach jadalnych przybywa nieznacznie (FAR $1{,}44\%$ wobec $1{,}17\%$). To właśnie te wyniki, a~nie przebieg $F_1$ dla wspólnego progu, uzasadniają korzyść z~zastosowania dwóch progów w~przeprowadzonym teście.
 
 \begin{figure}[htbp]
  \centering
  \includegraphics[width=0.85\textwidth]{wyniki/threshold_sweep_f1}
- \caption{Zależność miary $F_1$ od progu pewności detekcji w zakresie $0{,}05$--$0{,}95$; punkt asercji jadalności aplikacji $\mathrm{conf}_{\mathrm{edible}}=0{,}60$. Źródło: opracowanie własne.}
+ \caption{Precyzja, czułość i~miara $F_1$ w~funkcji jednego wspólnego progu pewności, stosowanego do wszystkich klas; linia przerywana oznacza wcześniejszy próg globalny $0{,}304$. Wykres nie przedstawia działania pary $0{,}18$/$0{,}60$. Źródło: opracowanie własne na podstawie \texttt{threshold\_sweep.csv}.}
  \label{fig:threshold_sweep_f1}
 \end{figure}
 
@@ -2222,21 +2504,21 @@ W warunkach terenowych jakość obrazu z kamery smartfonu jest systematycznie de
  % os pozioma
  \draw[semithick] (0,-0.55) -- (1.0*\sk,-0.55);
  \foreach \x/\e in {0/0{,}0, 0.2/0{,}2, 0.4/0{,}4, 0.6/0{,}6, 0.8/0{,}8, 1.0/1{,}0}{
- \draw[semithick] (\x*\sk,-0.55) -- (\x*\sk,-0.68) node[below, font=\scriptsize] {$\e$};
+ \draw[semithick] (\x*\sk,-0.55) -- (\x*\sk,-0.68) node[below, font=\small] {$\e$};
  }
- \node[font=\scriptsize, anchor=north] at (0.5*\sk,-1.1) {$mAP_{50}$};
+ \node[font=\small, anchor=north] at (0.5*\sk,-1.1) {$mAP_{50}$};
  % slupki
- \node[font=\scriptsize, anchor=east] at (-0.15,0.85) {obrazy czyste};
+ \node[font=\small, anchor=east] at (-0.15,0.85) {obrazy czyste};
  \fill[EEBlue!45, draw=black!50] (0,0.55) rectangle (0.8275*\sk,1.15);
- \node[font=\scriptsize, anchor=west] at (0.8275*\sk+0.12,0.85) {$0{,}8275$};
+ \node[font=\small, anchor=west] at (0.8275*\sk+0.12,0.85) {$0{,}8275$};
 
- \node[font=\scriptsize, anchor=east] at (-0.15,0.0) {obrazy zakłócone};
+ \node[font=\small, anchor=east] at (-0.15,0.0) {obrazy zakłócone};
  \fill[EETangerine!60, draw=black!50] (0,-0.3) rectangle (0.6145*\sk,0.3);
- \node[font=\scriptsize, anchor=west] at (0.6145*\sk+0.12,0.0) {$0{,}6145$};
+ \node[font=\small, anchor=west] at (0.6145*\sk+0.12,0.0) {$0{,}6145$};
 
  % zaznaczenie degradacji
  \draw[latex-latex, semithick, red!70]
- (0.6145*\sk,1.55) -- node[above, font=\scriptsize, red!70] {$-21{,}30$\,pp} (0.8275*\sk,1.55);
+ (0.6145*\sk,1.55) -- node[above, font=\small, red!70] {$-21{,}30$\,pp} (0.8275*\sk,1.55);
  \draw[dashed, red!50] (0.6145*\sk,0.3) -- (0.6145*\sk,1.55);
  \draw[dashed, red!50] (0.8275*\sk,1.15) -- (0.8275*\sk,1.55);
  \end{tikzpicture}
@@ -2246,8 +2528,8 @@ W warunkach terenowych jakość obrazu z kamery smartfonu jest systematycznie de
 
 Na obrazach niezakłóconych model YOLO11m osiągnął $mAP_{50}=0{,}8275$ ($82{,}75\%$). Po wprowadzeniu skumulowanych zakłóceń leśnych wartość ta spadła do $mAP_{50}=0{,}6145$ ($61{,}45\%$), co zilustrowano na rys.~\ref{fig:odpornosc_wykres}. Absolutna degradacja wyniosła zatem $21{,}30$ punktu procentowego, a degradacja względna – $25{,}74\%$ względem wyniku bazowego. Mimo istotnego spadku dokładności detektor zachował użyteczność operacyjną na poziomie $mAP_{50}>61\%$, co wskazuje, że reprezentacje cech wyuczone na zbiorze iNaturalist generalizują się do warunków o obniżonej jakości obrazu. Należy jednak zastrzec, że eksperyment przeprowadzono wyłącznie ze skumulowanym pakietem zakłóceń leśnych; wpływ każdego czynnika w izolacji (np. samego ściemnienia, samego rozmycia czy samego szumu Gaussa) nie był badany osobno, co stanowi ograniczenie wnioskowania o odporności w specyficznych warunkach pogodowych. Wynik ten uzasadnia jednocześnie konserwatywną politykę progów w aplikacji mobilnej: w warunkach leśnych część predykcji naturalnie traci pewność, a warstwa \texttt{displayStatus} zapobiega prezentowaniu niepewnych wskazań jadalności jako zielonego statusu „Jadalny”.
 
-\section{Analiza porównawcza architektur (studium ablacyjne)}
-Wybór wariantu YOLO11m zamiast lżejszego YOLO11n wymagał empirycznego uzasadnienia, ponieważ na urządzeniach mobilnych naturalną tendencją projektową jest minimalizacja liczby parametrów i rozmiaru artefaktu TFLite. Przeprowadzono zatem studium ablacyjne (ang. \textit{ablation study}), w którym obie architektury wytrenowano na tym samym zadaniu rozpoznawania $147$ klas, a następnie zmierzono na identycznym izolowanym teście po \texttt{obs\_id} (tab.~\ref{tab:podzial_zbioru}). Metryki w tab.~\ref{tab:ablation_yolo11} pochodzą z tego samego protokołu Ultralytics \texttt{val} (\texttt{split=test}, \texttt{imgsz=640}). Nano osiągnął $mAP_{50}=48{,}54\%$ oraz $mAP_{50\text{--}95}=42{,}82\%$; Medium -- $82{,}75\%$ / $78{,}23\%$. Różnica $34{,}21$ punktu procentowego na $mAP_{50}$ jest luką pojemności reprezentacyjnej, a nie artefaktem protokołu ewaluacji.
+\section{Analiza porównawcza architektur (studium ablacyjne)}\label{sec:ablacja}
+Wybór wariantu YOLO11m zamiast lżejszego YOLO11n wymagał empirycznego uzasadnienia, ponieważ na urządzeniach mobilnych naturalną tendencją projektową jest minimalizacja liczby parametrów i rozmiaru artefaktu TFLite. Przeprowadzono zatem studium ablacyjne (ang. \textit{ablation study}), w którym obie architektury wytrenowano na tym samym zadaniu rozpoznawania $147$ klas, a następnie zmierzono na identycznym izolowanym teście po \texttt{obs\_id} (tab.~\ref{tab:podzial_zbioru}). Metryki w tab.~\ref{tab:ablation_yolo11} pochodzą z tego samego protokołu Ultralytics \texttt{val} (\texttt{split=test}, \texttt{imgsz=640}). Nano osiągnął $mAP_{50}=48{,}54\%$ oraz $mAP_{50\text{--}95}=42{,}82\%$; Medium -- $82{,}75\%$ / $78{,}23\%$. Wspólny test zapewnia ocenę obu modeli według tych samych zasad, ale sam nie rozstrzyga, jaka część różnicy $34{,}21$ punktu procentowego na $mAP_{50}$ wynika z~rozmiaru architektury, a~jaka z~przebiegu uczenia.
 
 \begin{table}[htbp]
  \centering
@@ -2284,35 +2566,35 @@ Wybór wariantu YOLO11m zamiast lżejszego YOLO11n wymagał empirycznego uzasadn
  % osie
  \draw[semithick] (0,-1.75) -- (100*\sk,-1.75);
  \foreach \x in {0,20,40,60,80,100}{
- \draw[semithick] (\x*\sk,-1.75) -- (\x*\sk,-1.88) node[below, font=\scriptsize] {\x};
+ \draw[semithick] (\x*\sk,-1.75) -- (\x*\sk,-1.88) node[below, font=\small] {\x};
  }
- \node[font=\scriptsize, anchor=north] at (50*\sk,-2.3) {wartość metryki [\%]};
+ \node[font=\small, anchor=north] at (50*\sk,-2.3) {wartość metryki [\%]};
 
  % mAP50
- \node[font=\scriptsize, anchor=east] at (-0.15,0.15) {$mAP_{50}$};
+ \node[font=\small, anchor=east] at (-0.15,0.15) {$mAP_{50}$};
  \fill[EEBlue!45, draw=black!50] (0,0.15) rectangle (82.75*\sk,0.15+\gw);
- \node[font=\scriptsize, anchor=west] at (82.75*\sk+0.1,0.15+\gw/2) {$82{,}75$};
+ \node[font=\small, anchor=west] at (82.75*\sk+0.1,0.15+\gw/2) {$82{,}75$};
  \fill[EETangerine!60, draw=black!50] (0,0.15-\gw) rectangle (48.54*\sk,0.15);
- \node[font=\scriptsize, anchor=west] at (48.54*\sk+0.1,0.15-\gw/2) {$48{,}54$};
+ \node[font=\small, anchor=west] at (48.54*\sk+0.1,0.15-\gw/2) {$48{,}54$};
 
  % mAP50-95
- \node[font=\scriptsize, anchor=east] at (-0.15,-1.0) {$mAP_{50\text{--}95}$};
+ \node[font=\small, anchor=east] at (-0.15,-1.0) {$mAP_{50\text{--}95}$};
  \fill[EEBlue!45, draw=black!50] (0,-1.0) rectangle (78.23*\sk,-1.0+\gw);
- \node[font=\scriptsize, anchor=west] at (78.23*\sk+0.1,-1.0+\gw/2) {$78{,}23$};
+ \node[font=\small, anchor=west] at (78.23*\sk+0.1,-1.0+\gw/2) {$78{,}23$};
  \fill[EETangerine!60, draw=black!50] (0,-1.0-\gw) rectangle (42.82*\sk,-1.0);
- \node[font=\scriptsize, anchor=west] at (42.82*\sk+0.1,-1.0-\gw/2) {$42{,}82$};
+ \node[font=\small, anchor=west] at (42.82*\sk+0.1,-1.0-\gw/2) {$42{,}82$};
 
  % legenda
  \fill[EEBlue!45, draw=black!50] (0,1.35) rectangle (0.42,1.62);
- \node[font=\scriptsize, anchor=west] at (0.52,1.485) {YOLO11m (wybrany)};
- \fill[EETangerine!60, draw=black!50] (3.4,1.35) rectangle (3.82,1.62);
- \node[font=\scriptsize, anchor=west] at (3.92,1.485) {YOLO11n (bazowy)};
+ \node[font=\small, anchor=west] at (0.52,1.485) {YOLO11m (wybrany)};
+ \fill[EETangerine!60, draw=black!50] (4.0,1.35) rectangle (4.42,1.62);
+ \node[font=\small, anchor=west] at (4.52,1.485) {YOLO11n (bazowy)};
  \end{tikzpicture}
  \caption{Porównanie $mAP$ wariantów YOLO11m i YOLO11n na izolowanym teście po \texttt{obs\_id}. Źródło: opracowanie własne.}
  \label{fig:ablacja_wykres}
 \end{figure}
 
-Wariant Nano, mimo ponad siedmiokrotnie mniejszej liczby parametrów i prawie siedmiokrotnie mniejszego artefaktu FP16, osiągnął $48{,}54\%$ $mAP_{50}$ na tym samym izolowanym teście (rys.~\ref{fig:ablacja_wykres}). YOLO11m ma $82{,}75\%$. Precyzja i czułość Nano ($P=51{,}49\%$, $R=48{,}71\%$) pozostają wyraźnie poniżej Medium ($P=80{,}90\%$, $R=75{,}32\%$). Nano nie modeluje $147$ klas, w tym gatunków bliźniaczych, z akceptowalną rozdzielczością semantyczną (blaszki, pierścień, łuski, barwa trzonu). Opóźnienie GPU wariantu Medium ($8{,}62$\,ms na RTX~4070) nie jest pomiarem telefonu; docelowa kadencja analizy to $250$\,ms, a kryterium $H_1$ to czas reakcji poniżej $1$\,s (tab.~\ref{tab:latency_e2e}). Zysk prędkości Nano na GPU nie rekompensuje utraty jakości. Dlatego YOLO11m przyjęto jako wariant produkcyjny.
+Wariant Nano, mimo ponad siedmiokrotnie mniejszej liczby parametrów i prawie siedmiokrotnie mniejszego artefaktu FP16, osiągnął $48{,}54\%$ $mAP_{50}$ na tym samym izolowanym teście (rys.~\ref{fig:ablacja_wykres}). YOLO11m ma $82{,}75\%$. Precyzja i czułość Nano ($P=51{,}49\%$, $R=48{,}71\%$) pozostają wyraźnie poniżej Medium ($P=80{,}90\%$, $R=75{,}32\%$). W~przeprowadzonym eksperymencie uzyskany model Medium osiągnął zatem znacznie wyższą skuteczność niż uzyskany model Nano, co przemawiało za wyborem Medium do aplikacji. Mniejsza pojemność Nano ($2{,}66$~mln wobec $20{,}14$~mln parametrów) jest możliwym wyjaśnieniem tej różnicy. Ogólne miary $mAP$, $P$ i~$R$ nie pokazują jednak, których cech morfologicznych model nie nauczył się rozpoznawać. Opóźnienie GPU wariantu Medium ($8{,}62$\,ms na RTX~4070) nie jest pomiarem telefonu; docelowa kadencja analizy to $250$\,ms, a kryterium $H_1$ to czas reakcji poniżej $1$\,s (tab.~\ref{tab:latency_e2e}). Zysk prędkości Nano na GPU nie rekompensuje utraty jakości. Dlatego YOLO11m przyjęto jako wariant produkcyjny.
 
 \section{Profilowanie opóźnień potoku inferencji}
 W celu rozdzielenia kosztów obliczeniowych poszczególnych etapów potoku przeprowadzono profilowanie na akceleratorze NVIDIA GeForce RTX~4070 przy wejściu $640{\times}640$ pikseli. Pomiar obejmował $100$ przebiegów i rozróżniał trzy fazy: wstępne przetwarzanie obrazu, inferencję sieci oraz postprocessing z tłumieniem niemaksymalnym (NMS). Średni czas preprocessingu wyniósł $1{,}64$\,ms (mediana $p_{50}=1{,}68$\,ms, percentyl $p_{95}=1{,}76$\,ms), średni czas inferencji $8{,}62$\,ms ($p_{50}=8{,}62$\,ms, $p_{95}=8{,}75$\,ms), a średni czas NMS $0{,}50$\,ms ($p_{50}=0{,}50$\,ms, $p_{95}=0{,}52$\,ms). Pełny rozkład statystyczny czasów poszczególnych faz zestawiono w tab.~\ref{tab:latency}.
@@ -2349,28 +2631,28 @@ W celu rozdzielenia kosztów obliczeniowych poszczególnych etapów potoku przep
  \fill[EEBlue!35, draw=black!50] (0,0) rectangle (1.64*\sk,\gw);
  \fill[EEUltramarine!45, draw=black!50] (1.64*\sk,0) rectangle (10.26*\sk,\gw);
  \fill[EETangerine!55, draw=black!50] (10.26*\sk,0) rectangle (10.76*\sk,\gw);
- \node[font=\scriptsize, anchor=east] at (-0.15,\gw/2) {czas średni};
+ \node[font=\small, anchor=east] at (-0.15,\gw/2) {czas średni};
 
  % etykiety skladowych
- \node[font=\scriptsize] at (0.82*\sk,\gw+0.32) {$1{,}64$};
- \node[font=\scriptsize] at (5.95*\sk,\gw+0.32) {$8{,}62$};
- \node[font=\scriptsize] at (10.51*\sk,\gw+0.72) {$0{,}50$};
+ \node[font=\small] at (0.82*\sk,\gw+0.32) {$1{,}64$};
+ \node[font=\small] at (5.95*\sk,\gw+0.32) {$8{,}62$};
+ \node[font=\small] at (10.51*\sk,\gw+0.72) {$0{,}50$};
  \draw[gray, thin] (10.51*\sk,\gw+0.58) -- (10.51*\sk,\gw+0.08);
 
  % os
  \draw[semithick] (0,-0.3) -- (12*\sk,-0.3);
  \foreach \x in {0,2,4,6,8,10,12}{
- \draw[semithick] (\x*\sk,-0.3) -- (\x*\sk,-0.43) node[below, font=\scriptsize] {\x};
+ \draw[semithick] (\x*\sk,-0.3) -- (\x*\sk,-0.43) node[below, font=\small] {\x};
  }
- \node[font=\scriptsize, anchor=north] at (6*\sk,-0.88) {czas [ms]};
+ \node[font=\small, anchor=north] at (6*\sk,-0.88) {czas [ms]};
 
  % legenda
  \fill[EEBlue!35, draw=black!50] (0,-2.15) rectangle (0.4,-1.88);
- \node[font=\scriptsize, anchor=west] at (0.5,-2.015) {wstępne przetwarzanie};
- \fill[EEUltramarine!45, draw=black!50] (4.0,-2.15) rectangle (4.4,-1.88);
- \node[font=\scriptsize, anchor=west] at (4.5,-2.015) {inferencja sieci};
- \fill[EETangerine!55, draw=black!50] (7.3,-2.15) rectangle (7.7,-1.88);
- \node[font=\scriptsize, anchor=west] at (7.8,-2.015) {NMS};
+ \node[font=\small, anchor=west] at (0.5,-2.015) {wstępne przetwarzanie};
+ \fill[EEUltramarine!45, draw=black!50] (4.7,-2.15) rectangle (5.1,-1.88);
+ \node[font=\small, anchor=west] at (5.2,-2.015) {inferencja sieci};
+ \fill[EETangerine!55, draw=black!50] (8.3,-2.15) rectangle (8.7,-1.88);
+ \node[font=\small, anchor=west] at (8.8,-2.015) {NMS};
  \end{tikzpicture}
  \caption{Udział poszczególnych faz w średnim opóźnieniu potoku inferencji na akceleratorze NVIDIA GeForce RTX~4070. Źródło: opracowanie własne na podstawie \texttt{latency\_breakdown.json}.}
  \label{fig:latency_wykres}
@@ -2444,7 +2726,7 @@ W obu seriach pełny cykl klatki pozostaje wyraźnie poniżej progu $1$\,s: śre
 \section{Jakościowa analiza detekcji w warunkach rzeczywistych (dane zewnętrzne)}\label{sec:ood_field}
 Metryki z poprzednich podrozdziałów pochodzą z izolowanego zbioru testowego iNaturalist. To ewaluacja wewnątrz rozkładu (ang. \textit{in-distribution}): to samo źródło, podobna optyka i ten sam protokół anotacji co w uczeniu. Aplikacja ma jednak działać w lesie, na strumieniu CameraX, przy oświetleniu podszytu i na matrycy konkretnego smartfonu. Taki reżim jest z definicji poza rozkładem uczącym (ang. \textit{out-of-distribution}, OOD). Dlatego uzupełniono ocenę ilościową jakościową inspekcją w terenie.
 
-Testy przeprowadzono bezpośrednio na urządzeniu Samsung Galaxy S23 Ultra, opisanym w załączniku ze specyfikacją sprzętową. Autor skanował owocniki w naturalnym biotopie leśnym kamerą telefonu (lipiec--sierpień 2026), bez podawania modelowi zdjęć ze zbioru iNaturalist. Poprawność gatunku ustalano wizualnie na podstawie cech makromorfologicznych oraz konsultacji z atlasami mykologicznymi (First Nature, Rogers Plants); identyfikacja in situ nie była weryfikowana laboratoryjnie (np. analizą zarodników pod mikroskopem lub sekwencjonowaniem DNA), co stanowi ograniczenie tej oceny terenowej. Zebrano kilkadziesiąt zrzutów ekranu nakładki CameraX + Jetpack Compose; w załączniku~\ref{app:ood_screens} pozostawiono tylko interfejs, przykład detekcji wieloobiektowej, aktywację progu $0{,}18$ oraz dwa błędy modelu. Zrzuty w załączniku pochodzą z 26.07--01.08.2026, czyli ze wcześniejszej kompilacji niż progi $0{,}18$/$0{,}60$ wpisane do kodu 11.08.2026: \textit{Amanita pantherina} miała wtedy status „Trujący”, a nie obecny „Śmiertelnie trujący”. Nie rozstrzygają one progu $0{,}18$ wobec $0{,}30$. Ponieważ kadry terenowe nie mają ramek referencyjnych, nie liczono $mAP$. Oceniano zgodność gatunku, poprawność kategorii toksykologicznej oraz czytelność interfejsu.
+Testy przeprowadzono bezpośrednio na urządzeniu Samsung Galaxy S23 Ultra, opisanym w załączniku ze specyfikacją sprzętową. Autor skanował owocniki w naturalnym biotopie leśnym kamerą telefonu (lipiec--sierpień 2026), bez podawania modelowi zdjęć ze zbioru iNaturalist. Poprawność gatunku ustalano wizualnie na podstawie cech makromorfologicznych oraz konsultacji z atlasami mykologicznymi (First Nature, Rogers Plants); identyfikacja in situ nie była weryfikowana laboratoryjnie (np. analizą zarodników pod mikroskopem lub sekwencjonowaniem DNA), co stanowi ograniczenie tej oceny terenowej. Zebrano kilkadziesiąt zrzutów ekranu nakładki CameraX + Jetpack Compose; w załączniku~\ref{app:ood_screens} pozostawiono tylko interfejs, przykład detekcji wieloobiektowej, ostrzeżenie zapisane przy pewności $42\%$ oraz dwa błędy modelu. Zrzuty w załączniku pochodzą z 26.07--01.08.2026, czyli ze wcześniejszej kompilacji niż progi $0{,}18$/$0{,}60$ wpisane do kodu 11.08.2026: \textit{Amanita pantherina} miała wtedy status „Trujący”, a nie obecny „Śmiertelnie trujący”. Nie rozstrzygają one progu $0{,}18$ wobec $0{,}30$. Ponieważ kadry terenowe nie mają ramek referencyjnych, nie liczono $mAP$. Oceniano zgodność gatunku, poprawność kategorii toksykologicznej oraz czytelność interfejsu.
 
 Zaobserwowane scenariusze, uporządkowane od najprostszych do najtrudniejszych, zestawiono w tab.~\ref{tab:ood_scenariusze}.
 
@@ -2472,7 +2754,7 @@ Zaobserwowane scenariusze, uporządkowane od najprostszych do najtrudniejszych, 
 
 W ujęciach pojedynczych gatunków jadalnych (\textit{Pluteus cervinus}, \textit{Gyroporus castaneus}, \textit{Xerocomus chrysenteron}, a także \textit{Russula cyanoxantha}) model lokalizował kapelusz zieloną ramką i przypisywał status „Jadalny” przy pewnym, zbliżonym kadrze. Nie obserwowano w tych warunkach fałszywej eskalacji do ostrzeżenia toksycznego. Przykład takiego ujęcia, zestawiony z kadrem o najwyższym priorytecie bezpieczeństwa, przedstawia rys.~\ref{fig:ood_jadalny_toksyczny}.
 
-W scenach z wieloma owocnikami muchomora sromotnikowego (\textit{Amanita phalloides}) detektor oznaczał jednocześnie trzy lub więcej owocników w jednym kadrze. Każdy otrzymywał natychmiast czerwoną ramkę i etykietę „Śmiertelnie trujący”, zgodnie z progiem $\mathrm{conf}_{\mathrm{toxic}}=0{,}18$. W kadrze mieszanym obok muchomora sromotnikowego pojawiał się muchomor plamisty (\textit{Amanita pantherina}) -- system rozróżniał obie klasy i oznaczał ramką pomarańczową „Trujący” dla plamistego, nie degradując statusu sromotnikowego. Gęste kępy maślanki wiązkowej (\textit{Hypholoma fasciculare}) oraz kadry wielogatunkowe z \textit{Mycena galericulata} potwierdziły, że wieloobiektowa głowica YOLO11m nie sprowadza całej sceny do jednej etykiety: sąsiadujące kępy otrzymują osobne ramki.
+W scenach z wieloma owocnikami muchomora sromotnikowego (\textit{Amanita phalloides}) detektor oznaczał jednocześnie trzy lub więcej owocników w jednym kadrze. Każdy otrzymywał czerwoną ramkę i etykietę „Śmiertelnie trujący”. W kadrze mieszanym obok muchomora sromotnikowego pojawiał się muchomor plamisty (\textit{Amanita pantherina}) -- system rozróżniał obie klasy i oznaczał ramką pomarańczową „Trujący” dla plamistego, nie degradując statusu sromotnikowego. Gęste kępy maślanki wiązkowej (\textit{Hypholoma fasciculare}) oraz kadry wielogatunkowe z \textit{Mycena galericulata} potwierdziły, że wieloobiektowa głowica YOLO11m nie sprowadza całej sceny do jednej etykiety: sąsiadujące kępy otrzymują osobne ramki.
 
 Gatunki nadrzewne -- trzęsak pomarańczowożółty (\textit{Tremella mesenterica}) na korze oraz rozszczepka pospolita (\textit{Schizophyllum commune}) na leżaninie -- otrzymywały szarą ramkę „Niejadalny”. Warstwa prezentacji nie eskalowała ich ani do zielonej asercji jadalności, ani do fałszywego alarmu toksycznego. Po ustabilizowaniu kadru nakładka wyświetlała baner „Zablokowano -- tryb oszczędzania baterii”: \texttt{isSceneLocked()} podnosiła interwał inferencji z $250$\,ms do \textit{heartbeat} $1{,}5$\,s, zgodnie z implementacją z rozdz.~\ref{chap:implementacja}. Oba zjawiska -- detekcję nadrzewną i blokadę energetyczną -- widać na rys.~\ref{fig:ood_battery_nadrzewne}.
 
@@ -2514,7 +2796,7 @@ Gatunki nadrzewne -- trzęsak pomarańczowożółty (\textit{Tremella mesenteric
  \label{fig:ood_battery_nadrzewne}
 \end{figure}
 
-Ograniczenia tej ewaluacji są jasne i nie należy ich ukrywać. Próba jest okazjonalna, sezonowa (lipiec--sierpień) i nie pokrywa wszystkich $147$ klas. Częściowe przesłonięcie ściółką, źdźbłami trawy lub gałązkami obniża pewność i bywa przyczyną pominięcia drugiego, mniejszego owocnika w kadrze; gęste kępy generują nachodzące etykiety nakładki. Zmienne oświetlenie podszytu nie uniemożliwiało jednak poprawnej klasyfikacji kategorii toksykologicznej w zebranych ujęciach poprawnych. Fałszywy pozytyw na kamieniu oraz pominięcie mniejszego skupiska \textit{Tremella} udokumentowano w załączniku~\ref{app:ood_screens}. W zebranym materiale terenowym nie zaobserwowano błędu typu „śmiertelnie trujący prezentowany jako jadalny”: czerwone i pomarańczowe ramki pojawiały się już od progu ostrzeżenia $0{,}18$, a zielony status wymagał pewności $\ge 0{,}60$. To zgodność z logiką \texttt{displayStatus} na niewielkiej próbie OOD, a nie pomiar CFPR. $H_2$ weryfikuje tab.~\ref{tab:cfpr_porownanie} na izolowanym teście iNaturalist. Bufor konsensusu $4$ z $5$ klatek, opisany w rozdz.~\ref{chap:implementacja}, działał w tle jako mechanizm stabilizacji nakładki; nie był przedmiotem osobnego porównania z wariantem bez bufora.
+Ograniczenia tej ewaluacji są jasne i nie należy ich ukrywać. Próba jest okazjonalna, sezonowa (lipiec--sierpień) i nie pokrywa wszystkich $147$ klas. Częściowe przesłonięcie ściółką, źdźbłami trawy lub gałązkami obniża pewność i bywa przyczyną pominięcia drugiego, mniejszego owocnika w kadrze; gęste kępy generują nachodzące etykiety nakładki. Zmienne oświetlenie podszytu nie uniemożliwiało jednak poprawnej klasyfikacji kategorii toksykologicznej w zebranych ujęciach poprawnych. Fałszywy pozytyw na kamieniu oraz pominięcie mniejszego skupiska \textit{Tremella} udokumentowano w załączniku~\ref{app:ood_screens}. W zebranym materiale terenowym nie zaobserwowano błędu typu „śmiertelnie trujący prezentowany jako jadalny”: gatunki toksyczne otrzymywały czerwone lub pomarańczowe ramki. Część zrzutów, w tym wszystkie z~załącznika~\ref{app:ood_screens}, pochodzi z~kompilacji sprzed wprowadzenia pary $0{,}18$/$0{,}60$, dlatego obserwacja ta nie weryfikuje konkretnych wartości progów i~nie jest pomiarem CFPR. $H_2$ weryfikuje tab.~\ref{tab:cfpr_porownanie} na izolowanym teście iNaturalist. Bufor konsensusu $4$ z $5$ klatek, opisany w rozdz.~\ref{chap:implementacja}, działał w tle jako mechanizm stabilizacji nakładki; nie był przedmiotem osobnego porównania z wariantem bez bufora.
 
 \section{Ilościowa ewaluacja terenowa z anotacją prawdy podstawowej}\label{sec:field_quant}
 Jakościowa inspekcja z podrozdz.~\ref{sec:ood_field} nie pozwala policzyć skuteczności, ponieważ nie rejestrowała predykcji w formie umożliwiającej późniejszą weryfikację. Aby uzyskać liczby przy zachowaniu naturalnego reżimu OOD, do aplikacji dodano ukryty \textit{Tryb Badawczy} (ang. \textit{Research Mode}), aktywowany gestem w interfejsie. Każde naciśnięcie przycisku zapisywało pełny pakiet danych: pełnowymiarowe zdjęcie z toru \texttt{ImageCapture}, zrzut nakładki, metadane predykcji (pięć najlepszych klas z pewnościami) oraz telemetrię (bateria, temperatura, FPS, opóźnienie \texttt{detect()}). Zebrano $67$ kadrów w dwóch sesjach terenowych ($15$ września $2026$, Samsung Galaxy S23 Ultra, biotop leśny).

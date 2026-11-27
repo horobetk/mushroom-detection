@@ -988,7 +988,7 @@ Zbiór uczący pochodzi z iNaturalist \cite{inaturalist} – platformy citizen s
   \draw[strz] (4.8,0.75) -- node[right] {$h$} (4.8,3.05);
   \draw[strz] (0,-0.3) -- node[below] {$W$} (6.4,-0.3);
   \draw[strz] (-0.3,0) -- node[left] {$H$} (-0.3,4.2);
-  \node[anchor=north west, align=left, text width=8.4cm] at (7.1,4.1) {
+  \node[anchor=north west, align=left, text width=7.6cm] at (7.0,4.1) {
    Jeden wiersz pliku etykiet na jeden obiekt:\\[3pt]
    \texttt{<klasa> <x\_c> <y\_c> <w> <h>}\\[6pt]
    współrzędne środka oraz szerokość i wysokość ramki dzielone przez wymiary obrazu $W$ i $H$, czyli z przedziału $[0,1]$; początek układu w lewym górnym rogu obrazu.\\[6pt]
@@ -1081,7 +1081,7 @@ Zbiorcze zestawienie parametrów skryptu akwizycji przedstawiono w tab.~\ref{tab
  \hline
  Pauza między zdjęciami & $0{,}3$\,s & ograniczenie obciążenia API \\
  \hline
- Katalog wyjściowy & \texttt{E:/Kiril\_Horobets/}\newline\texttt{mushroom\_data} & lokalny dysk stacji uczelnianej \\
+ Katalog wyjściowy & \url{E:/Kiril_Horobets/mushroom_data} & lokalny dysk stacji uczelnianej \\
  \hline
  Liczba klas po rozszerzeniu & $147$ & finalny rejestr produkcyjny \\
  \hline
@@ -1406,9 +1406,9 @@ Rozdzielczość wejściowa: $640\times640$ pikseli w obu etapach. Biblioteka Ult
 
 Trening podzielono na dwa etapy odpowiadające przyrostowej budowie rejestru klas.
 
-Etap podstawowy (przebieg \texttt{train-6}): pierwsze $105$ klas rejestru (identyfikatory $0$--$104$), \texttt{batch=16}, \texttt{workers=4}, wczesne zatrzymanie z \texttt{patience=40} na metryce walidacyjnej. Brak poprawy w ciągu $40$ epok kończy etap i zachowuje najlepsze wagi.
+Etap podstawowy (przebieg \texttt{train-6}): pierwsze $105$ klas rejestru (identyfikatory $0$--$104$), \texttt{batch=16}, \texttt{workers=4}, limit $200$ epok i wczesne zatrzymanie z \texttt{patience=40} na metryce walidacyjnej. Wczesne zatrzymanie nie zadziałało: wykonano wszystkie $200$ epok (ok.\ $179$\,h), a jako \texttt{best.pt} zachowano wagi z epoki $184$ (walidacyjne $mAP_{50}=0{,}895$).
 
-Etap dostrajania (przebieg \texttt{fine\_147classes\_v2}): pełny zestaw $147$ klas, inicjalizacja wagami \texttt{best.pt} etapu podstawowego. Warstwy o zgodnych wymiarach przejmują wagi etapu podstawowego. Wymiar końcowej warstwy klasyfikacyjnej głowicy zależy od liczby klas; przy domyślnym ustawieniu \texttt{cls\_remap=True} Ultralytics przenosi do niej wiersze $105$ klas o~zgodnych nazwach, a~wiersze $42$ nowych klas inicjalizuje od nowa (rys.~\ref{fig:transfer_learning_web}). Wsad zmniejszono do \texttt{batch=8}, a liczbę procesów ładujących do \texttt{workers=2}, aby zmieścić przebieg w zasobach stacji ($12$\,GB VRAM, $32$\,GB RAM). Wszystkie warstwy pozostają odmrożone. Czas trwania: $15$ epok (\texttt{epochs=15}), bez wczesnego zatrzymania (\texttt{patience=0}). Powtarzalność przebiegu zapewniają domyślne ustawienia \texttt{seed=0} i \texttt{deterministic=True}.
+Etap dostrajania (przebieg \texttt{fine\_147classes\_v2}): pełny zestaw $147$ klas, inicjalizacja wagami \texttt{best.pt} etapu podstawowego. Warstwy o zgodnych wymiarach przejmują wagi etapu podstawowego. Wymiar końcowej warstwy klasyfikacyjnej głowicy zależy od liczby klas; przy domyślnym ustawieniu \texttt{cls\_remap=True} Ultralytics przenosi do niej wiersze $105$ klas o~zgodnych nazwach, a~wiersze $42$ nowych klas inicjalizuje od nowa (rys.~\ref{fig:transfer_learning_web}). Wsad zmniejszono do \texttt{batch=8}, a liczbę procesów ładujących do \texttt{workers=2}, aby zmieścić przebieg w zasobach stacji ($12$\,GB VRAM, $32$\,GB RAM). Wszystkie warstwy pozostają odmrożone. Czas trwania: $15$ epok (\texttt{epochs=15}, ok.\ $21{,}5$\,h), bez wczesnego zatrzymania (\texttt{patience=0}); najlepsze wagi przypadły na ostatnią epokę (walidacyjne $mAP_{50}=0{,}887$). Powtarzalność przebiegu zapewniają domyślne ustawienia \texttt{seed=0} i \texttt{deterministic=True}.
 
 Konfigurację wywołania treningu dostrajającego, wraz z rozstrzyganiem urządzenia obliczeniowego, przedstawiono na listingu \ref{lst:train}.
 
@@ -1468,7 +1468,7 @@ def train(args) -> str:
 
 \texttt{resolve\_device} (linie 3--23) mapuje argument CLI na identyfikator urządzenia Ultralytics. Tryb \texttt{auto} bez CUDA (linie 6--11), a także jawne żądanie GPU na maszynie bez CUDA (linie 17--19), przechodzi na CPU zamiast zgłaszać wyjątek – ten sam skrypt działa na stacji treningowej i na maszynie bez akceleratora do testów poprawności potoku. Listing pomija komunikaty diagnostyczne funkcji \texttt{train}.
 
-Wczytanie wag realizuje \texttt{model = YOLO(args.model)}; stała \texttt{DEFAULT\_MODEL = weights/yolo11m.pt} jest jedynie wartością domyślną argumentu, wykorzystywaną w etapie podstawowym. W etapie dostrajania argument \texttt{-{}-model} wskazuje na \texttt{best.pt} z etapu podstawowego (zgodnie z tab.~\ref{tab:parametry_treningu}), a nie na wagi COCO \cite{lin2014coco}. \texttt{model.train} uruchamia uczenie transferowe. Kluczowe hiperparametry:
+Wagi wczytuje wywołanie \texttt{YOLO(args.model)}. Stała \texttt{DEFAULT\_MODEL}, wskazująca plik \texttt{weights/yolo11m.pt}, jest jedynie wartością domyślną argumentu, wykorzystywaną w etapie podstawowym. W etapie dostrajania argument \texttt{-{}-model} wskazuje na \texttt{best.pt} z etapu podstawowego (zgodnie z tab.~\ref{tab:parametry_treningu}), a nie na wagi COCO \cite{lin2014coco}. \texttt{model.train} uruchamia uczenie transferowe. Kluczowe hiperparametry:
 
 \texttt{epochs=15} (linia 32) -- stała długość etapu dostrajania. \texttt{batch=8} (linia 34) i \texttt{workers=2} (linia 36) -- wartości dobrane do zasobów stacji. \texttt{patience=0} (linia 37) wyłącza wczesne zatrzymanie.
 
@@ -1494,7 +1494,9 @@ Zestawienie hiperparametrów obu etapów uczenia przedstawiono w tab.~\ref{tab:p
  \hline
  Zamrożone warstwy (\texttt{freeze}) & brak (domyślnie) & brak (domyślnie) \\
  \hline
- Liczba epok & do $200$ & $15$ (stała) \\
+ Liczba epok & $200$ (wykonane wszystkie) & $15$ (stała) \\
+ \hline
+ Czas uczenia & ok.\ $179$\,h & ok.\ $21{,}5$\,h \\
  \hline
  Wczesne zatrzymanie & \texttt{patience=40} & \texttt{patience=0} (wyłączone) \\
  \hline
@@ -2531,6 +2533,41 @@ Na obrazach niezakłóconych model YOLO11m osiągnął $mAP_{50}=0{,}8275$ ($82{
 \section{Analiza porównawcza architektur (studium ablacyjne)}\label{sec:ablacja}
 Wybór wariantu YOLO11m zamiast lżejszego YOLO11n wymagał empirycznego uzasadnienia, ponieważ na urządzeniach mobilnych naturalną tendencją projektową jest minimalizacja liczby parametrów i rozmiaru artefaktu TFLite. Przeprowadzono zatem studium ablacyjne (ang. \textit{ablation study}), w którym obie architektury wytrenowano na tym samym zadaniu rozpoznawania $147$ klas, a następnie zmierzono na identycznym izolowanym teście po \texttt{obs\_id} (tab.~\ref{tab:podzial_zbioru}). Metryki w tab.~\ref{tab:ablation_yolo11} pochodzą z tego samego protokołu Ultralytics \texttt{val} (\texttt{split=test}, \texttt{imgsz=640}). Nano osiągnął $mAP_{50}=48{,}54\%$ oraz $mAP_{50\text{--}95}=42{,}82\%$; Medium -- $82{,}75\%$ / $78{,}23\%$. Wspólny test zapewnia ocenę obu modeli według tych samych zasad, ale sam nie rozstrzyga, jaka część różnicy $34{,}21$ punktu procentowego na $mAP_{50}$ wynika z~rozmiaru architektury, a~jaka z~przebiegu uczenia.
 
+Warunki uczenia obu modeli zestawiono w~tab.~\ref{tab:ablacja_uczenie}. Nano startował z~wag COCO (\texttt{yolo11n.pt}) i~był uczony w~jednym etapie, od razu na $147$ klasach, na tym samym podziale \texttt{train}/\texttt{val} co Medium. Użyto tego samego skryptu \texttt{train.py} i~domyślnych hiperparametrów Ultralytics (optymalizator \texttt{auto}, $\texttt{lr0}=0{,}01$, $3$ epoki rozgrzewki, AMP, wejście $640\times640$), z~wsadem $16$, limitem $100$ epok i~wczesnym zatrzymaniem \texttt{patience=10}. Medium przeszedł natomiast dwa etapy ($105$, a~następnie $147$ klas) i~łącznie $215$ epok. Przebieg uczenia Nano okazał się niestabilny: w~$3.$ epoce, pod koniec rozgrzewki współczynnika uczenia, metryki walidacyjne spadły praktycznie do zera ($mAP_{50}=0{,}002$), a~w~$5.$ epoce strata regresji ramek przyjęła wartość nieskończoną. Model nie odzyskał już skuteczności, więc wczesne zatrzymanie zakończyło trening po $11$ epokach (ok.\ $13{,}8$\,h). Jako \texttt{best.pt} zachowane zostały wagi z~$1.$ epoki (walidacyjne $mAP_{50}=0{,}480$) i~to one zostały ocenione na teście.
+
+\begin{table}[htbp]
+ \centering
+ \caption{Warunki uczenia modeli porównywanych w~studium ablacyjnym. Źródło: opracowanie własne na podstawie plików \texttt{args.yaml} i~\texttt{results.csv} przebiegów.}
+ \label{tab:ablacja_uczenie}
+ \begin{tabular}{|>{\raggedright\arraybackslash}p{4.4cm}|>{\raggedright\arraybackslash}p{5.0cm}|>{\raggedright\arraybackslash}p{4.4cm}|}
+ \hline
+ \textbf{Parametr} & \textbf{YOLO11m} & \textbf{YOLO11n} \\
+ \hline \hline
+ Wagi startowe & \texttt{yolo11m.pt} (COCO) & \texttt{yolo11n.pt} (COCO) \\
+ \hline
+ Etapy uczenia & dwa: $105$ klas, potem $147$ klas & jeden: od razu $147$ klas \\
+ \hline
+ Dane & ten sam podział \texttt{train}/\texttt{val} & ten sam podział \texttt{train}/\texttt{val} \\
+ \hline
+ Wsad & $16$, potem $8$ & $16$ \\
+ \hline
+ Limit epok / \texttt{patience} & $200$ / $40$, potem $15$ / $0$ & $100$ / $10$ \\
+ \hline
+ Wykonane epoki & $200 + 15$ & $11$ (wczesne zatrzymanie) \\
+ \hline
+ Czas uczenia & ok.\ $179$\,h $+$ $21{,}5$\,h & ok.\ $13{,}8$\,h \\
+ \hline
+ Przebieg uczenia & stabilny & rozbieżny od $3.$ epoki \\
+ \hline
+ Wagi użyte w~porównaniu & \texttt{best.pt}: epoka $15$ dostrajania & \texttt{best.pt}: epoka $1$ \\
+ \hline
+ Pozostałe hiperparametry & \multicolumn{2}{c|}{domyślne Ultralytics, takie same w~obu przebiegach} \\
+ \hline
+ \end{tabular}
+\end{table}
+
+Porównanie dotyczy więc modelu Medium uczonego do zbieżności oraz modelu Nano po jednej epoce uczenia. Część różnicy może wynikać z~niedouczenia Nano, a~nie z~rozmiaru jego architektury. Ponownego uczenia Nano w~warunkach zbliżonych do Medium (stabilny przebieg, porównywalna liczba epok) nie przeprowadzono, co stanowi ograniczenie tej ablacji.
+
 \begin{table}[htbp]
  \centering
  \caption{Porównanie ablacyjne YOLO11m i YOLO11n na izolowanym teście po \texttt{obs\_id} ($32\,727$ obrazów). Źródło: opracowanie własne.}
@@ -2594,7 +2631,7 @@ Wybór wariantu YOLO11m zamiast lżejszego YOLO11n wymagał empirycznego uzasadn
  \label{fig:ablacja_wykres}
 \end{figure}
 
-Wariant Nano, mimo ponad siedmiokrotnie mniejszej liczby parametrów i prawie siedmiokrotnie mniejszego artefaktu FP16, osiągnął $48{,}54\%$ $mAP_{50}$ na tym samym izolowanym teście (rys.~\ref{fig:ablacja_wykres}). YOLO11m ma $82{,}75\%$. Precyzja i czułość Nano ($P=51{,}49\%$, $R=48{,}71\%$) pozostają wyraźnie poniżej Medium ($P=80{,}90\%$, $R=75{,}32\%$). W~przeprowadzonym eksperymencie uzyskany model Medium osiągnął zatem znacznie wyższą skuteczność niż uzyskany model Nano, co przemawiało za wyborem Medium do aplikacji. Mniejsza pojemność Nano ($2{,}66$~mln wobec $20{,}14$~mln parametrów) jest możliwym wyjaśnieniem tej różnicy. Ogólne miary $mAP$, $P$ i~$R$ nie pokazują jednak, których cech morfologicznych model nie nauczył się rozpoznawać. Opóźnienie GPU wariantu Medium ($8{,}62$\,ms na RTX~4070) nie jest pomiarem telefonu; docelowa kadencja analizy to $250$\,ms, a kryterium $H_1$ to czas reakcji poniżej $1$\,s (tab.~\ref{tab:latency_e2e}). Zysk prędkości Nano na GPU nie rekompensuje utraty jakości. Dlatego YOLO11m przyjęto jako wariant produkcyjny.
+Wariant Nano, mimo ponad siedmiokrotnie mniejszej liczby parametrów i prawie siedmiokrotnie mniejszego artefaktu FP16, osiągnął $48{,}54\%$ $mAP_{50}$ na tym samym izolowanym teście (rys.~\ref{fig:ablacja_wykres}). YOLO11m ma $82{,}75\%$. Precyzja i czułość Nano ($P=51{,}49\%$, $R=48{,}71\%$) pozostają wyraźnie poniżej Medium ($P=80{,}90\%$, $R=75{,}32\%$). W~przeprowadzonym eksperymencie uzyskany model Medium osiągnął zatem znacznie wyższą skuteczność niż uzyskany model Nano, co przemawiało za wyborem Medium do aplikacji. Mniejsza pojemność Nano ($2{,}66$~mln wobec $20{,}14$~mln parametrów) jest jednym z~możliwych wyjaśnień tej różnicy; drugim jest opisany wyżej niestabilny przebieg uczenia Nano. Ogólne miary $mAP$, $P$ i~$R$ nie pokazują jednak, których cech morfologicznych model nie nauczył się rozpoznawać. Opóźnienie GPU wariantu Medium ($8{,}62$\,ms na RTX~4070) nie jest pomiarem telefonu; docelowa kadencja analizy to $250$\,ms, a kryterium $H_1$ to czas reakcji poniżej $1$\,s (tab.~\ref{tab:latency_e2e}). Zysk prędkości Nano na GPU nie rekompensuje utraty jakości. Dlatego YOLO11m przyjęto jako wariant produkcyjny.
 
 \section{Profilowanie opóźnień potoku inferencji}
 W celu rozdzielenia kosztów obliczeniowych poszczególnych etapów potoku przeprowadzono profilowanie na akceleratorze NVIDIA GeForce RTX~4070 przy wejściu $640{\times}640$ pikseli. Pomiar obejmował $100$ przebiegów i rozróżniał trzy fazy: wstępne przetwarzanie obrazu, inferencję sieci oraz postprocessing z tłumieniem niemaksymalnym (NMS). Średni czas preprocessingu wyniósł $1{,}64$\,ms (mediana $p_{50}=1{,}68$\,ms, percentyl $p_{95}=1{,}76$\,ms), średni czas inferencji $8{,}62$\,ms ($p_{50}=8{,}62$\,ms, $p_{95}=8{,}75$\,ms), a średni czas NMS $0{,}50$\,ms ($p_{50}=0{,}50$\,ms, $p_{95}=0{,}52$\,ms). Pełny rozkład statystyczny czasów poszczególnych faz zestawiono w tab.~\ref{tab:latency}.
@@ -2867,7 +2904,7 @@ Cel główny – autonomiczny, offline system identyfikacji grzybów na Androidz
 
 Potok półautomatycznej anotacji oparty na GroundingDINO zastąpił masowe ręczne znakowanie ramek auto-anotacją zero-shot, przy zachowaniu formatu YOLO ($\texttt{class\_id cx cy w h}$) dla ponad stu gatunków \cite{liu2023grounding}. Ręczny audyt $1\,065$ auto-anotowanych obrazów potwierdził poprawność lokalizacji dla $94{,}93\%$ istniejących ramek ($1\,011$ z $1\,065$). Na stratyfikowanej próbie $250$ kadrów izolowanego testu nauczyciel pominął $34$ z $441$ widocznych owocników ($7{,}71\%$; tab.~\ref{tab:audyt_fn}). Bez tego mechanizmu zbudowanie zbioru uczącego o takiej skali byłoby poza zasięgiem pracy inżynierskiej.
 
-Model YOLO11m osiągnął na izolowanym zbiorze testowym wartości $mAP_{50}=82{,}75\%$ oraz $mAP_{50\text{--}95}=78{,}23\%$ (PyTorch, \texttt{split=test}, zero wspólnych \texttt{obs\_id} z korpusem uczącym). Na tym samym teście wariant Nano uzyskał $48{,}54\%$ / $42{,}82\%$, co potwierdza wybór Medium. Na próbie $2\,500$ kadrów (\texttt{seed}=42) artefakt TFLite FP16 z dekoderem Androida dał $mAP_{50}=0{,}7914$ wobec $0{,}8467$ dla \texttt{.pt} (różnica $-0{,}0553$; podrozdz.~\ref{sec:tflite_parity}). Na stacji roboczej (RTX~4070) potok algorytmiczny zamyka się w $10{,}94$\,ms; na S23 Ultra średni czas \texttt{detect()} wynosi $156{,}5$\,ms na zimnym SoC i $245{,}9$\,ms po kilkuminutowym obciążeniu. Pełny cykl klatki od analizatora CameraX do publikacji nakładki trwał średnio $162{,}7$\,ms na zimnym SoC i $289{,}1$\,ms po obciążeniu, a czas do pierwszej ramki lub ostrzeżenia $509{,}4$\,ms ($p_{95}$ $618{,}0$\,ms), czyli poniżej przyjętego progu interaktywności $1$\,s (tab.~\ref{tab:latency_e2e}). Wyniki te potwierdzają praktyczną wykonalność podejścia \textit{edge AI} w zadaniu identyfikacji mykologicznej, bez zależności od zasobów chmurowych \cite{ultralytics2024yolo11}.
+Model YOLO11m osiągnął na izolowanym zbiorze testowym wartości $mAP_{50}=82{,}75\%$ oraz $mAP_{50\text{--}95}=78{,}23\%$ (PyTorch, \texttt{split=test}, zero wspólnych \texttt{obs\_id} z korpusem uczącym). Na tym samym teście uzyskany model Nano osiągnął $48{,}54\%$ / $42{,}82\%$, co w~przeprowadzonym eksperymencie przemawiało za wyborem Medium; uczenie Nano było jednak niestabilne i~zakończyło się po $11$ epokach, więc wynik ten nie wyznacza granicy możliwości tej architektury (podrozdz.~\ref{sec:ablacja}). Na próbie $2\,500$ kadrów (\texttt{seed}=42) artefakt TFLite FP16 z dekoderem Androida dał $mAP_{50}=0{,}7914$ wobec $0{,}8467$ dla \texttt{.pt} (różnica $-0{,}0553$; podrozdz.~\ref{sec:tflite_parity}). Na stacji roboczej (RTX~4070) potok algorytmiczny zamyka się w $10{,}94$\,ms; na S23 Ultra średni czas \texttt{detect()} wynosi $156{,}5$\,ms na zimnym SoC i $245{,}9$\,ms po kilkuminutowym obciążeniu. Pełny cykl klatki od analizatora CameraX do publikacji nakładki trwał średnio $162{,}7$\,ms na zimnym SoC i $289{,}1$\,ms po obciążeniu, a czas do pierwszej ramki lub ostrzeżenia $509{,}4$\,ms ($p_{95}$ $618{,}0$\,ms), czyli poniżej przyjętego progu interaktywności $1$\,s (tab.~\ref{tab:latency_e2e}). Wyniki te potwierdzają praktyczną wykonalność podejścia \textit{edge AI} w zadaniu identyfikacji mykologicznej, bez zależności od zasobów chmurowych \cite{ultralytics2024yolo11}.
 
 Polityka \texttt{displayStatus} nie prezentuje zielonej etykiety „Jadalny” przy pewności poniżej $0{,}60$ ani dla predykcji niejadalnych. Na izolowanym teście CFPR pary $0{,}18$/$0{,}60$ wynosi dla wag PyTorch $2{,}06\%$ ($327/15\,840$), wobec $3{,}66\%$ ($580/15\,840$) przy $\tau=0{,}30$, a dla artefaktu TFLite FP16 z dekoderem aplikacji $2{,}11\%$ wobec $3{,}64\%$ -- $H_2$ spełniona na obu pomiarach. Progi ustalono przed zbudowaniem izolowanego testu (podrozdz.~\ref{sec:safety_matrix}). Jakościowa inspekcja w terenie (podrozdz.~\ref{sec:ood_field}) pokazała, że zielone ramki jadalne, czerwone i pomarańczowe ostrzeżenia oraz szary status niejadalny działają na strumieniu CameraX poza zbiorem iNaturalist. Nie zastępuje to oceny mykologa: około $2\%$ obiektów toksycznych nadal może otrzymać asercję jadalności.
 

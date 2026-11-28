@@ -149,4 +149,4 @@ android/.kotlin/
 # Local working copies (not part of the project)
 scripts/fromPC/
 research_data/session_*/
-dyploma/EEdyplom.pdf
+dyploma/*.pdf

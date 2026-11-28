@@ -2535,6 +2535,8 @@ Wybór wariantu YOLO11m zamiast lżejszego YOLO11n wymagał empirycznego uzasadn
 
 Warunki uczenia obu modeli zestawiono w~tab.~\ref{tab:ablacja_uczenie}. Nano startował z~wag COCO (\texttt{yolo11n.pt}) i~był uczony w~jednym etapie, od razu na $147$ klasach, na tym samym podziale \texttt{train}/\texttt{val} co Medium. Użyto tego samego skryptu \texttt{train.py} i~domyślnych hiperparametrów Ultralytics (optymalizator \texttt{auto}, $\texttt{lr0}=0{,}01$, $3$ epoki rozgrzewki, AMP, wejście $640\times640$), z~wsadem $16$, limitem $100$ epok i~wczesnym zatrzymaniem \texttt{patience=10}. Medium przeszedł natomiast dwa etapy ($105$, a~następnie $147$ klas) i~łącznie $215$ epok. Przebieg uczenia Nano okazał się niestabilny: w~$3.$ epoce, pod koniec rozgrzewki współczynnika uczenia, metryki walidacyjne spadły praktycznie do zera ($mAP_{50}=0{,}002$), a~w~$5.$ epoce strata regresji ramek przyjęła wartość nieskończoną. Model nie odzyskał już skuteczności, więc wczesne zatrzymanie zakończyło trening po $11$ epokach (ok.\ $13{,}8$\,h). Jako \texttt{best.pt} zachowane zostały wagi z~$1.$ epoki (walidacyjne $mAP_{50}=0{,}480$) i~to one zostały ocenione na teście.
 
+Podobny spadek po rozgrzewce wystąpił w~pierwszej próbie dostrajania Medium (przebieg \texttt{finetune\_147classes-4}, \texttt{patience=8}): walidacyjne $mAP_{50}$ spadło z~$0{,}860$ do $0{,}631$ w~$4.$--$5.$ epoce, a~wczesne zatrzymanie przerwało uczenie po $9$ epokach, gdy model wracał już do wcześniejszego poziomu ($0{,}837$). Dostrajanie powtórzono z~wyłączonym wczesnym zatrzymaniem (\texttt{fine\_147classes\_v2}); w~tym przebiegu spadek w~$3.$--$5.$ epoce został odrobiony i~to on trafił do aplikacji. Dla Nano analogicznego powtórzenia nie wykonano.
+
 \begin{table}[htbp]
  \centering
  \caption{Warunki uczenia modeli porównywanych w~studium ablacyjnym. Źródło: opracowanie własne na podstawie plików \texttt{args.yaml} i~\texttt{results.csv} przebiegów.}
@@ -2557,7 +2559,7 @@ Warunki uczenia obu modeli zestawiono w~tab.~\ref{tab:ablacja_uczenie}. Nano sta
  \hline
  Czas uczenia & ok.\ $179$\,h $+$ $21{,}5$\,h & ok.\ $13{,}8$\,h \\
  \hline
- Przebieg uczenia & stabilny & rozbieżny od $3.$ epoki \\
+ Przebieg uczenia & przejściowy spadek w~$3.$--$5.$ epoce dostrajania, odrobiony & załamanie od $3.$ epoki, uczenie przerwane wczesnym zatrzymaniem \\
  \hline
  Wagi użyte w~porównaniu & \texttt{best.pt}: epoka $15$ dostrajania & \texttt{best.pt}: epoka $1$ \\
  \hline
@@ -2566,7 +2568,7 @@ Warunki uczenia obu modeli zestawiono w~tab.~\ref{tab:ablacja_uczenie}. Nano sta
  \end{tabular}
 \end{table}
 
-Porównanie dotyczy więc modelu Medium uczonego do zbieżności oraz modelu Nano po jednej epoce uczenia. Część różnicy może wynikać z~niedouczenia Nano, a~nie z~rozmiaru jego architektury. Ponownego uczenia Nano w~warunkach zbliżonych do Medium (stabilny przebieg, porównywalna liczba epok) nie przeprowadzono, co stanowi ograniczenie tej ablacji.
+Porównanie dotyczy więc modelu Medium uczonego do zbieżności oraz modelu Nano po jednej epoce uczenia. Część różnicy może wynikać z~niedouczenia Nano, a~nie z~rozmiaru jego architektury. Ponownego uczenia Nano w~warunkach zbliżonych do Medium (bez przerywania po spadku, porównywalna liczba epok) nie przeprowadzono, co stanowi ograniczenie tej ablacji.
 
 \begin{table}[htbp]
  \centering

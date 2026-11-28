@@ -62,6 +62,13 @@ weights/*
 runs/
 datasets/
 *.npy
+*.7z
+
+# Training run copies: keep only arguments and per-epoch metrics
+docs/thesis_results/training_runs/**
+!docs/thesis_results/training_runs/*/
+!docs/thesis_results/training_runs/*/args.yaml
+!docs/thesis_results/training_runs/*/results.csv
 
 # --- Dataset content (keep folder placeholders only) ---
 data/raw/**

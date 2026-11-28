@@ -28,9 +28,6 @@ kaggle.json
 .vscode/
 *.swp
 *.swo
-.cursor/
-.cursorrules
-.context/raw-chats/
 *.code-workspace
 
 # --- OS junk ---

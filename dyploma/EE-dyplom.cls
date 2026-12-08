@@ -104,9 +104,8 @@
     \setromanfont{Latin Modern Roman}
     \setsansfont{Latin Modern Sans}
     \setmonofont{Latin Modern Mono}
-    % Disabled: Latin Modern Math is not installed on all XeLaTeX hosts.
-    % \setmathrm{Latin Modern Math}
-    % \setmathfont(Digits,Latin)[Scale=MatchLowercase]{Latin Modern Math}
+    \setmathrm{Latin Modern Math}
+    \setmathfont(Digits,Latin)[Scale=MatchLowercase]{Latin Modern Math}
 \else
     \RequirePackage{lmodern}
     \renewcommand*\familydefault{\sfdefault}
@@ -467,10 +466,8 @@
 \RequirePackage{etoolbox}
 %\RequirePackage[titletoc]{appendix}
 \ifnum\strcmp{\locallang}{PL} = 0 
-    \newcommand{\appendiceslisttitle}{Spis załączników}
     \newcommand{\appendixprefix}{Załącznik}
 \else
-    \newcommand{\appendiceslisttitle}{List of Appendices}
     \newcommand{\appendixprefix}{Appendix}
 \fi
 \renewcommand{\appendixname}{\appendixprefix}
@@ -727,25 +724,30 @@
 }   %
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Załączniki i ich lista
+% Załączniki w głównym spisie treści
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\newcounter{easyappendix}[chapter]
-\newenvironment{easyappendix}[1]{
+% Załączniki nie mają osobnego spisu. Polecenie \załączniki przełącza
+% numerację rozdziałów na litery (A, B, C, ...), a środowisko easyappendix
+% umieszcza każdy załącznik bezpośrednio w głównym spisie treści.
+% Zwykłe \section, \subsection itd. użyte wewnątrz załącznika zachowują
+% standardową numerację, np. A.1, A.1.1, i również pojawiają się w spisie.
+\newenvironment{easyappendix}[1]{%
     \cleardoublepage
-    \refstepcounter{easyappendix}
-    \addcontentsline{app}{chapter}{\hspace{1em}\theeasyappendix\hspace{1em} #1\dotfill}
+    \refstepcounter{chapter}%
+    \phantomsection
+    \addcontentsline{toc}{chapter}{\appendixname~\thechapter\quad #1}%
+    \markboth{\appendixname~\thechapter\quad #1}{\appendixname~\thechapter\quad #1}%
     \par\bigskip
-    \Huge{\textbf{\appendixname~\theeasyappendix}}
+    \Huge{\textbf{\appendixname~\thechapter}}%
     \par\medskip
-    \Huge{\textbf{#1}}
+    \Huge{\textbf{#1}}%
     \par\bigskip
     \normalsize
 }{}
-\newcommand\załączniki{
+
+\newcommand\załączniki{%
     \let\appendixname\appendixprefix
-    \chapter*{\appendiceslisttitle}
-   \markboth{\appendiceslisttitle}{\appendiceslisttitle}
-    \@starttoc{app}
+    \appendix
     \input{załączniki}
 }
 

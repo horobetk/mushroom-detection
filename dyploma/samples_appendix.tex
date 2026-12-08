@@ -1,7 +1,7 @@
 \begin{easyappendix}{Zrzuty ekranu aplikacji mobilnej w warunkach terenowych}
 \label{app:ood_screens}
 
-Załącznik nie jest galerią $147$ gatunków. Pokazuje interfejs natywnej aplikacji Android (CameraX + Jetpack Compose), poprawną detekcję wieloobiektową, ostrzeżenie zapisane przy pewności $42\%$ oraz dwa jawne błędy modelu. Kadry zarejestrowano kamerą Samsung Galaxy S23 Ultra w biotopie leśnym, poza zbiorem iNaturalist, w dniach 26.07--01.08.2026, czyli we wcześniejszej kompilacji aplikacji, sprzed wpisania do kodu progów $0{,}18$/$0{,}60$.
+Załącznik nie jest galerią $147$ gatunków. Pokazuje interfejs natywnej aplikacji Android (CameraX + Jetpack Compose), poprawne wskazania gatunków jadalnych, trujących i niejadalnych, ostrzeżenie zapisane przy pewności $42\%$, dwa jawne błędy modelu oraz spadek czytelności nakładki w gęstej kępie. Kadry zarejestrowano kamerą Samsung Galaxy S23 Ultra w biotopie leśnym, poza zbiorem iNaturalist, w dniach 26.07--01.08.2026, czyli we wcześniejszej kompilacji aplikacji, sprzed wpisania do kodu progów $0{,}18$/$0{,}60$.
 
 \subsection*{Interfejs}
 
@@ -41,7 +41,7 @@ Trzy owocniki \textit{Amanita phalloides} w jednym kadrze otrzymują osobne czer
     \includegraphics[width=\linewidth,height=10.6cm,keepaspectratio]{screenshots/ood_prog_018.jpg}
     \caption{\textit{Amanita phalloides} w historii: pewność $42\%$, status „Śmiertelnie trujący”.}
   \end{subfigure}
-\caption{Wieloobiektowa detekcja gatunku śmiertelnego oraz ostrzeżenie zapisane w historii przy pewności $42\%$ (wcześniejsza kompilacja aplikacji). Źródło: opracowanie własne.}
+\caption{Wieloobiektowa detekcja gatunku śmiertelnie trującego oraz ostrzeżenie zapisane w historii przy pewności $42\%$ (wcześniejsza kompilacja aplikacji). Źródło: opracowanie własne.}
 \label{fig:zal3_multi_prog}
 \end{figure}
 
@@ -66,6 +66,61 @@ Dwa przypadki, których nie należy ukrywać: fałszywie dodatnia asercja jadaln
   \end{subfigure}
 \caption{Ograniczenia modelu w terenie: pomyłka tła oraz pominięcie drugiego, mniejszego owocnika. Źródło: opracowanie własne.}
 \label{fig:zal3_bledy}
+\end{figure}
+
+\subsection*{Dalsze poprawne wskazania}
+
+Kolejne kadry z tej samej sesji pokazują zielony status gatunków jadalnych, pomarańczowe ostrzeżenie gatunku trującego obok szarego statusu niejadalnego oraz szarą ramkę gatunku nadrzewnego. Na rys.~\ref{fig:zal3_jadalne}--\ref{fig:zal3_niejadalne} zebrano te przypadki.
+
+\begin{figure}[H]
+\centering
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=10.6cm,keepaspectratio]{screenshots/ood_02_gyroporus_castaneus.jpg}
+    \caption{\textit{Gyroporus castaneus}, jadalny, zielona ramka.}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=10.6cm,keepaspectratio]{screenshots/ood_04_russula_cyanoxantha.jpg}
+    \caption{\textit{Russula cyanoxantha}, jadalny, zielona ramka.}
+  \end{subfigure}
+\caption{Poprawne wskazania gatunków jadalnych w podszycie. Źródło: opracowanie własne.}
+\label{fig:zal3_jadalne}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=10.6cm,keepaspectratio]{screenshots/ood_08_hypholoma_mycena.jpg}
+    \caption{\textit{Hypholoma fasciculare}, trujący, ramki pomarańczowe; obok \textit{Mycena galericulata}, niejadalny, ramki szare.}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=10.6cm,keepaspectratio]{screenshots/ood_10_schizophyllum_commune.jpg}
+    \caption{\textit{Schizophyllum commune} na korze, niejadalny, szara ramka.}
+  \end{subfigure}
+\caption{Rozróżnienie statusu trującego i niejadalnego oraz gatunek nadrzewny. Źródło: opracowanie własne.}
+\label{fig:zal3_trujacy}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=10.6cm,keepaspectratio]{screenshots/ood_16_lactarius_turpis.jpg}
+    \caption{\textit{Lactarius turpis}, niejadalny, szara ramka.}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=10.6cm,keepaspectratio]{screenshots/ood_15_marasmius_cluster.jpg}
+    \caption{\textit{Marasmius oreades}: gatunek wskazany poprawnie, lecz etykiety nachodzą na siebie w gęstej kępie.}
+  \end{subfigure}
+\caption{Poprawny status niejadalny oraz spadek czytelności nakładki przy wielu sąsiadujących owocnikach. Źródło: opracowanie własne.}
+\label{fig:zal3_niejadalne}
 \end{figure}
 
 \end{easyappendix}
